@@ -1,8 +1,13 @@
+import { useState } from "react"
 import { Link } from "react-router-dom"
-import { Shield, Mail, Phone, MapPin, LucideTwitter, LucideLinkedin, LucideGithub } from "lucide-react"
+import { Shield, Mail, Phone, MapPin, CheckCircle } from "lucide-react"
+import { TwitterIcon, LinkedInIcon, GitHubIcon } from "./icons/BrandIcons"
 
 const Footer = () => {
   const currentYear = new Date().getFullYear()
+  const [email, setEmail] = useState("")
+  const [subscribed, setSubscribed] = useState(false)
+  const [emailError, setEmailError] = useState("")
 
   const footerLinks = {
     product: [
@@ -10,36 +15,48 @@ const Footer = () => {
       { name: "Pricing", href: "/pricing" },
       { name: "Security Tools", href: "/dashboard/tools" },
       { name: "API Reference", href: "/api-reference" },
-      { name: "Status", href: "/status" }
+      { name: "Status", href: "/status" },
     ],
     company: [
       { name: "About", href: "/about" },
       { name: "Careers", href: "/careers" },
       { name: "Blog", href: "/blog" },
-      { name: "Press", href: "/press" },
-      { name: "Contact", href: "/contact" }
+      { name: "Solutions", href: "/solutions" },
+      { name: "Contact", href: "/contact" },
     ],
     resources: [
       { name: "Documentation", href: "/docs" },
       { name: "Knowledge Base", href: "/knowledge-base" },
       { name: "Support", href: "/support" },
-      { name: "Community", href: "/community" },
-      { name: "Changelog", href: "/changelog" }
+      { name: "Developer Portal", href: "/developer" },
+      { name: "Changelog", href: "/changelog" },
     ],
     legal: [
       { name: "Privacy Policy", href: "/privacy-policy" },
-      { name: "Terms of Service", href: "/terms" },
-      { name: "Cookie Policy", href: "/cookies" },
-      { name: "Security", href: "/security" },
-      { name: "Compliance", href: "/compliance" }
-    ]
+      { name: "Policies", href: "/policies" },
+      { name: "Products", href: "/products" },
+      { name: "Resources", href: "/resources" },
+    ],
   }
 
   const socialLinks = [
-    { name: "Twitter", href: "https://twitter.com/cyberrest", icon: LucideTwitter },
-    { name: "LinkedIn", href: "https://linkedin.com/company/cyberrest", icon: LucideLinkedin },
-    { name: "GitHub", href: "https://github.com/cyberrest", icon: LucideGithub }
+    { name: "X (Twitter)", href: "https://twitter.com/cyberrest", icon: TwitterIcon },
+    { name: "LinkedIn", href: "https://linkedin.com/company/cyberrest", icon: LinkedInIcon },
+    { name: "GitHub", href: "https://github.com/mustaphahaadi/cyberrest", icon: GitHubIcon },
   ]
+
+  const handleSubscribe = (e) => {
+    e.preventDefault()
+    const trimmed = email.trim()
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailError("Please enter a valid email address.")
+      setSubscribed(false)
+      return
+    }
+    setEmailError("")
+    setSubscribed(true)
+    setEmail("")
+  }
 
   return (
     <footer className="bg-slate-900 text-white">
@@ -53,10 +70,10 @@ const Footer = () => {
               <span className="text-2xl font-bold">CyberRest</span>
             </Link>
             <p className="text-slate-300 mb-6 max-w-md">
-              Next-generation cybersecurity platform providing AI-powered threat detection, 
+              Next-generation cybersecurity platform providing AI-powered threat detection,
               automated security tools, and comprehensive protection for modern organizations.
             </p>
-            
+
             {/* Contact Info */}
             <div className="space-y-2 text-sm text-slate-400">
               <div className="flex items-center space-x-2">
@@ -80,8 +97,8 @@ const Footer = () => {
             <ul className="space-y-2">
               {footerLinks.product.map((link) => (
                 <li key={link.name}>
-                  <Link 
-                    to={link.href} 
+                  <Link
+                    to={link.href}
                     className="text-slate-300 hover:text-white transition-colors text-sm"
                   >
                     {link.name}
@@ -97,8 +114,8 @@ const Footer = () => {
             <ul className="space-y-2">
               {footerLinks.company.map((link) => (
                 <li key={link.name}>
-                  <Link 
-                    to={link.href} 
+                  <Link
+                    to={link.href}
                     className="text-slate-300 hover:text-white transition-colors text-sm"
                   >
                     {link.name}
@@ -114,8 +131,8 @@ const Footer = () => {
             <ul className="space-y-2">
               {footerLinks.resources.map((link) => (
                 <li key={link.name}>
-                  <Link 
-                    to={link.href} 
+                  <Link
+                    to={link.href}
                     className="text-slate-300 hover:text-white transition-colors text-sm"
                   >
                     {link.name}
@@ -131,8 +148,8 @@ const Footer = () => {
             <ul className="space-y-2">
               {footerLinks.legal.map((link) => (
                 <li key={link.name}>
-                  <Link 
-                    to={link.href} 
+                  <Link
+                    to={link.href}
                     className="text-slate-300 hover:text-white transition-colors text-sm"
                   >
                     {link.name}
@@ -146,21 +163,37 @@ const Footer = () => {
         {/* Newsletter Signup */}
         <div className="border-t border-slate-800 mt-12 pt-8">
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center space-y-4 lg:space-y-0">
-            <div className="max-w-md">
+            <div className="max-w-md w-full">
               <h3 className="font-semibold text-white mb-2">Stay Updated</h3>
               <p className="text-slate-300 text-sm mb-4">
                 Get the latest security insights and product updates delivered to your inbox.
               </p>
-              <div className="flex space-x-2">
+              <form onSubmit={handleSubscribe} className="flex space-x-2" noValidate>
                 <input
                   type="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value)
+                    if (emailError) setEmailError("")
+                  }}
                   placeholder="Enter your email"
+                  aria-label="Email address for newsletter"
                   className="flex-1 px-3 py-2 bg-slate-800 border border-slate-700 rounded-md text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 />
-                <button className="px-4 py-2 bg-cyan-500 text-white rounded-md hover:bg-cyan-600 transition-colors">
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-cyan-500 text-white rounded-md hover:bg-cyan-600 transition-colors"
+                >
                   Subscribe
                 </button>
-              </div>
+              </form>
+              {emailError && <p className="mt-2 text-xs text-red-400">{emailError}</p>}
+              {subscribed && (
+                <p className="mt-2 text-xs text-green-400 flex items-center gap-1">
+                  <CheckCircle className="h-3.5 w-3.5" />
+                  Thanks! You've been added to our demo mailing list.
+                </p>
+              )}
             </div>
 
             {/* Social Links */}
@@ -186,7 +219,7 @@ const Footer = () => {
           <div className="text-slate-400 text-sm">
             © {currentYear} CyberRest. All rights reserved.
           </div>
-          
+
           <div className="flex items-center space-x-6 text-sm text-slate-400">
             <div className="flex items-center space-x-2">
               <Shield className="h-4 w-4 text-green-500" />

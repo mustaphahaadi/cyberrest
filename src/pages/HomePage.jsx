@@ -1,7 +1,8 @@
 import { motion } from "framer-motion"
+import { Link } from "react-router-dom"
 import Navbar from "../components/Navbar"
 import Footer from "../components/Footer"
-import { Shield, Lock, Activity, Zap, ArrowRight, CheckCircle, Users, Cpu, Globe, BarChart } from "lucide-react"
+import { Shield, Lock, Activity, ArrowRight, CheckCircle, BarChart } from "lucide-react"
 
 const features = [
   {
@@ -102,12 +103,18 @@ export default function HomePage() {
               CyberRest is the next-generation SaaS platform for proactive, intelligent, and automated cybersecurity. Protect your business with confidence.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="px-8 py-3 bg-cyan-500 text-white rounded-lg font-semibold hover:bg-cyan-600 transition-colors shadow-lg">
+              <Link
+                to="/signup"
+                className="px-8 py-3 bg-cyan-500 text-white rounded-lg font-semibold hover:bg-cyan-600 transition-colors shadow-lg"
+              >
                 Start Free Trial
-              </button>
-              <button className="px-8 py-3 bg-slate-800 text-white rounded-lg font-semibold hover:bg-slate-700 transition-colors">
+              </Link>
+              <Link
+                to="/contact"
+                className="px-8 py-3 bg-slate-800 text-white rounded-lg font-semibold hover:bg-slate-700 transition-colors"
+              >
                 Request Demo
-              </button>
+              </Link>
             </div>
           </motion.div>
         </div>
@@ -284,10 +291,13 @@ export default function HomePage() {
             <p className="text-white/90 mb-8 max-w-2xl mx-auto">
               Start your free trial today or schedule a demo with our experts. Join the future of cybersecurity with CyberRest.
             </p>
-            <button className="px-8 py-3 bg-white text-cyan-600 rounded-lg font-semibold hover:bg-slate-100 transition-colors flex items-center gap-2 mx-auto">
+            <Link
+              to="/signup"
+              className="px-8 py-3 bg-white text-cyan-600 rounded-lg font-semibold hover:bg-slate-100 transition-colors inline-flex items-center gap-2 mx-auto"
+            >
               Get Started Now
               <ArrowRight className="h-5 w-5" />
-            </button>
+            </Link>
           </motion.div>
         </div>
       </section>
