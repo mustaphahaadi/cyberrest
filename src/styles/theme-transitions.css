@@ -96,7 +96,7 @@ body,
 
 /* Enhanced focus indicators for accessibility */
 .enhanced-focus :focus-visible {
-  outline: 3px solid var(--primary);
+  outline: 3px solid hsl(var(--primary));
   outline-offset: 3px;
 }
 
