@@ -1,5 +1,5 @@
 import { Skeleton } from "./ui/skeleton"
-import { Card, CardContent, CardHeader } from "./ui/Card"
+import { Card, CardContent, CardHeader } from "./ui/card"
 
 // Page Loading Skeleton
 export function PageLoadingSkeleton() {

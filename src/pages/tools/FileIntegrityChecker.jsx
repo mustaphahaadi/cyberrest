@@ -7,83 +7,98 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
-import { FileCheck, Copy, CheckCircle, XCircle, Info } from "lucide-react"
+import { FileCheck, Copy, CheckCircle, XCircle, Info, AlertCircle } from "lucide-react"
+
+const ALGORITHM_LABELS = {
+  "SHA-256": "SHA-256 (Recommended)",
+  "SHA-512": "SHA-512 (Strongest)",
+  "SHA-384": "SHA-384",
+  "SHA-1": "SHA-1 (Legacy)",
+}
+
+async function calculateFileHash(file, algorithm) {
+  if (!globalThis.crypto?.subtle) {
+    throw new Error("Web Crypto API is unavailable. Please use HTTPS or localhost.")
+  }
+  const buffer = await file.arrayBuffer()
+  const hashBuffer = await globalThis.crypto.subtle.digest(algorithm, buffer)
+  const hashBytes = new Uint8Array(hashBuffer)
+  return Array.from(hashBytes, (b) => b.toString(16).padStart(2, "0")).join("")
+}
 
 export default function FileIntegrityChecker() {
   const [file, setFile] = useState(null)
-  const [hashType, setHashType] = useState("sha256")
+  const [hashType, setHashType] = useState("SHA-256")
   const [calculatedHash, setCalculatedHash] = useState("")
   const [expectedHash, setExpectedHash] = useState("")
   const [isVerifying, setIsVerifying] = useState(false)
   const [verificationResult, setVerificationResult] = useState(null)
+  const [error, setError] = useState("")
   const [copied, setCopied] = useState(false)
 
-  // Mock hash calculation function
-  const calculateHash = (file, hashType) => {
-    return new Promise((resolve) => {
-      // In a real app, we would use the Web Crypto API to calculate the hash
-      // This is just a mock for demonstration purposes
-      setTimeout(() => {
-        // Generate a random hash for demo
-        const hashLength = hashType === "md5" ? 32 : hashType === "sha1" ? 40 : 64
-        const characters = "0123456789abcdef"
-        let hash = ""
-
-        for (let i = 0; i < hashLength; i++) {
-          hash += characters.charAt(Math.floor(Math.random() * characters.length))
-        }
-
-        resolve(hash)
-      }, 1500)
-    })
-  }
-
   const handleFileChange = (e) => {
-    const selectedFile = e.target.files[0]
+    const selectedFile = e.target.files?.[0]
     if (selectedFile) {
       setFile(selectedFile)
       setCalculatedHash("")
       setVerificationResult(null)
+      setError("")
     }
+  }
+
+  const handleAlgorithmChange = (value) => {
+    setHashType(value)
+    setCalculatedHash("")
+    setVerificationResult(null)
+    setError("")
   }
 
   const handleCalculateHash = async () => {
     if (!file) return
 
     setCalculatedHash("")
+    setVerificationResult(null)
+    setError("")
     setIsVerifying(true)
 
     try {
-      const hash = await calculateHash(file, hashType)
+      const hash = await calculateFileHash(file, hashType)
       setCalculatedHash(hash)
-    } catch (error) {
-      console.error("Error calculating hash:", error)
+    } catch (err) {
+      setError(err.message || "Failed to calculate file hash.")
     } finally {
       setIsVerifying(false)
     }
   }
 
   const handleVerifyHash = async () => {
-    if (!file || !expectedHash) return
+    if (!file || !expectedHash.trim()) return
 
     setCalculatedHash("")
+    setVerificationResult(null)
+    setError("")
     setIsVerifying(true)
 
     try {
-      const hash = await calculateHash(file, hashType)
+      const hash = await calculateFileHash(file, hashType)
       setCalculatedHash(hash)
-      setVerificationResult(hash.toLowerCase() === expectedHash.toLowerCase())
-    } catch (error) {
-      console.error("Error verifying hash:", error)
+      setVerificationResult(hash.toLowerCase() === expectedHash.trim().toLowerCase())
+    } catch (err) {
+      setError(err.message || "Failed to verify file hash.")
     } finally {
       setIsVerifying(false)
     }
   }
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(calculatedHash)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+  const copyToClipboard = async () => {
+    if (!calculatedHash) return
+    try {
+      await navigator.clipboard.writeText(calculatedHash)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setError("Could not copy hash to clipboard.")
+    }
   }
 
   return (
@@ -91,7 +106,9 @@ export default function FileIntegrityChecker() {
       <Card className="md:col-span-2">
         <CardHeader>
           <CardTitle>File Integrity Checker</CardTitle>
-          <CardDescription>Calculate and verify file hashes to ensure file integrity</CardDescription>
+          <CardDescription>
+            Compute real cryptographic digests locally using the Web Crypto API to verify file integrity
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="calculate">
@@ -110,9 +127,7 @@ export default function FileIntegrityChecker() {
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Select File</label>
-                  <div className="flex items-center gap-2">
-                    <Input type="file" onChange={handleFileChange} className="flex-1" />
-                  </div>
+                  <Input type="file" onChange={handleFileChange} className="flex-1" />
                   {file && (
                     <p className="text-xs text-muted-foreground">
                       Selected: {file.name} ({(file.size / 1024).toFixed(2)} KB)
@@ -122,53 +137,52 @@ export default function FileIntegrityChecker() {
 
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Hash Algorithm</label>
-                  <Select value={hashType} onValueChange={setHashType}>
+                  <Select value={hashType} onValueChange={handleAlgorithmChange}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select algorithm" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="md5">MD5 (Fast, less secure)</SelectItem>
-                      <SelectItem value="sha1">SHA-1 (Legacy)</SelectItem>
-                      <SelectItem value="sha256">SHA-256 (Recommended)</SelectItem>
-                      <SelectItem value="sha512">SHA-512 (Most secure)</SelectItem>
+                      {Object.entries(ALGORITHM_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>
+                          {label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                   <p className="text-xs text-muted-foreground">
-                    SHA-256 provides a good balance of security and performance
+                    SHA-256 is the standard choice for verifying software downloads.
                   </p>
                 </div>
               </div>
 
+              {error && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+
               <TabsContent value="calculate" className="space-y-4 mt-0">
                 <Button onClick={handleCalculateHash} disabled={!file || isVerifying} className="w-full">
-                  {isVerifying ? (
-                    <>
-                      <FileCheck className="mr-2 h-4 w-4 animate-pulse" />
-                      Calculating...
-                    </>
-                  ) : (
-                    <>
-                      <FileCheck className="mr-2 h-4 w-4" />
-                      Calculate File Hash
-                    </>
-                  )}
+                  <FileCheck className={`mr-2 h-4 w-4 ${isVerifying ? "animate-pulse" : ""}`} />
+                  {isVerifying ? "Calculating..." : "Calculate File Hash"}
                 </Button>
 
                 {calculatedHash && (
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">File Hash ({hashType.toUpperCase()})</label>
+                    <label className="text-sm font-medium">File Hash ({hashType})</label>
                     <div className="relative">
                       <Input value={calculatedHash} readOnly className="font-mono text-xs pr-10" />
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label="Copy hash"
                         className="absolute right-0 top-0 h-full"
                         onClick={copyToClipboard}
                       >
                         {copied ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
                       </Button>
                     </div>
-                    <p className="text-xs text-muted-foreground">This is the unique digital fingerprint of your file</p>
                   </div>
                 )}
               </TabsContent>
@@ -177,47 +191,67 @@ export default function FileIntegrityChecker() {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Expected Hash</label>
                   <Input
-                    placeholder={`Enter expected ${hashType.toUpperCase()} hash`}
+                    placeholder={`Enter expected ${hashType} hash`}
                     value={expectedHash}
                     onChange={(e) => setExpectedHash(e.target.value)}
                     className="font-mono text-xs"
                   />
-                  <p className="text-xs text-muted-foreground">Paste the hash you want to verify against</p>
+                  <p className="text-xs text-muted-foreground">
+                    Paste the published checksum you want to verify against.
+                  </p>
                 </div>
 
-                <Button onClick={handleVerifyHash} disabled={!file || !expectedHash || isVerifying} className="w-full">
-                  {isVerifying ? (
-                    <>
-                      <CheckCircle className="mr-2 h-4 w-4 animate-pulse" />
-                      Verifying...
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle className="mr-2 h-4 w-4" />
-                      Verify File Hash
-                    </>
-                  )}
+                <Button
+                  onClick={handleVerifyHash}
+                  disabled={!file || !expectedHash.trim() || isVerifying}
+                  className="w-full"
+                >
+                  <CheckCircle className={`mr-2 h-4 w-4 ${isVerifying ? "animate-pulse" : ""}`} />
+                  {isVerifying ? "Verifying..." : "Verify File Hash"}
                 </Button>
 
                 {calculatedHash && verificationResult !== null && (
-                  <Alert className={verificationResult ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200"}>
+                  <Alert
+                    className={
+                      verificationResult
+                        ? "bg-green-50 border-green-200 dark:bg-green-950/40 dark:border-green-800"
+                        : "bg-red-50 border-red-200 dark:bg-red-950/40 dark:border-red-800"
+                    }
+                  >
                     {verificationResult ? (
-                      <CheckCircle className="h-4 w-4 text-green-500" />
+                      <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
                     ) : (
-                      <XCircle className="h-4 w-4 text-red-500" />
+                      <XCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
                     )}
-                    <AlertDescription className={verificationResult ? "text-green-800" : "text-red-800"}>
+                    <AlertDescription
+                      className={
+                        verificationResult
+                          ? "text-green-800 dark:text-green-200"
+                          : "text-red-800 dark:text-red-200"
+                      }
+                    >
                       {verificationResult
-                        ? "Hash verification successful! The file is authentic and has not been modified."
-                        : "Hash verification failed! The file may have been modified or corrupted."}
+                        ? "Hash verification successful! The file matches the expected checksum."
+                        : "Hash mismatch! The file may have been modified, corrupted, or checked with the wrong algorithm."}
                     </AlertDescription>
                   </Alert>
                 )}
 
                 {calculatedHash && (
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Calculated Hash ({hashType.toUpperCase()})</label>
-                    <Input value={calculatedHash} readOnly className="font-mono text-xs" />
+                    <label className="text-sm font-medium">Calculated Hash ({hashType})</label>
+                    <div className="relative">
+                      <Input value={calculatedHash} readOnly className="font-mono text-xs pr-10" />
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Copy calculated hash"
+                        className="absolute right-0 top-0 h-full"
+                        onClick={copyToClipboard}
+                      >
+                        {copied ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+                      </Button>
+                    </div>
                   </div>
                 )}
               </TabsContent>
@@ -228,26 +262,9 @@ export default function FileIntegrityChecker() {
           <Alert>
             <Info className="h-4 w-4" />
             <AlertDescription>
-              File hashing is performed locally in your browser. Your files are never uploaded to our servers.
+              File hashing is performed locally in your browser via `crypto.subtle.digest`. Your files are never uploaded.
             </AlertDescription>
           </Alert>
-
-          <div className="text-sm space-y-2 w-full mt-4">
-            <h3 className="font-medium">What is file integrity checking?</h3>
-            <p className="text-sm text-muted-foreground">
-              File integrity checking uses cryptographic hash functions to create a unique "fingerprint" of a file. This
-              fingerprint can be used to verify that a file hasn't been modified or corrupted during transfer or
-              storage.
-            </p>
-
-            <h3 className="font-medium mt-2">Common uses:</h3>
-            <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
-              <li>Verify downloaded software hasn't been tampered with</li>
-              <li>Ensure file transfers completed successfully</li>
-              <li>Check if files have been modified</li>
-              <li>Verify backups are intact</li>
-            </ul>
-          </div>
         </CardFooter>
       </Card>
     </div>

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { CheckCircle2, XCircle, AlertCircle, Info, Eye, EyeOff } from "lucide-react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
