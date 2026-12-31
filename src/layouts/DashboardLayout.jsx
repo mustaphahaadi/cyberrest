@@ -1,10 +1,10 @@
 "use client"
 
-import { useState } from "react"
-import { useLocation, useNavigate } from "react-router-dom"
+import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import MainSidebar from "../components/MainSidebar"
-import { SidebarProvider, SidebarInset } from "../components/ui/sidebar"
+import { SidebarProvider, SidebarInset, SidebarTrigger } from "../components/ui/sidebar"
+import { Separator } from "../components/ui/separator"
 import { ModeToggle } from "../components/ModeToggle"
 import { Button } from "../components/ui/button"
 import { User, LogOut } from "lucide-react"
@@ -16,7 +16,6 @@ export default function DashboardLayout({ children }) {
 
   const handleLogout = () => {
     logout()
-    navigate("/login")
   }
 
   if (loading) {
@@ -28,43 +27,57 @@ export default function DashboardLayout({ children }) {
   }
 
   if (!user) {
-    navigate("/login")
-    return null
+    return <Navigate to="/login" replace />
   }
+
+  const pageTitle =
+    location.pathname === "/dashboard"
+      ? "Dashboard"
+      : location.pathname
+          .split("/")
+          .filter(Boolean)
+          .pop()
+          ?.replace(/-/g, " ")
+          .replace(/\b\w/g, (l) => l.toUpperCase()) || "Dashboard"
 
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
         <MainSidebar />
-        <SidebarInset className="flex-1">
+        <SidebarInset className="flex-1 min-w-0">
           {/* Header */}
           <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-            <div className="flex items-center gap-2 px-4">
-              <h1 className="text-lg font-semibold">
-                {location.pathname === "/dashboard" 
-                  ? "Dashboard" 
-                  : location.pathname.split("/").pop()?.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase()) || "Dashboard"
-                }
-              </h1>
-            </div>
+            <SidebarTrigger className="-ml-1" aria-label="Toggle sidebar" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+            <h1 className="text-lg font-semibold truncate">{pageTitle}</h1>
             <div className="ml-auto flex items-center gap-2">
               <ModeToggle />
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">
+                <span className="hidden sm:inline text-sm text-muted-foreground">
                   {user?.name || user?.email}
                 </span>
-                <Button variant="ghost" size="icon" onClick={() => navigate("/profile")}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Profile"
+                  onClick={() => navigate("/profile")}
+                >
                   <User className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="icon" onClick={handleLogout}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Sign out"
+                  onClick={handleLogout}
+                >
                   <LogOut className="h-4 w-4" />
                 </Button>
               </div>
             </div>
           </header>
-          
+
           {/* Main Content */}
-          <main className="flex-1 p-6">
+          <main className="flex-1 p-4 md:p-6">
             {children}
           </main>
         </SidebarInset>

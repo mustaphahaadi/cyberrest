@@ -60,17 +60,17 @@ class ErrorBoundary extends React.Component {
                 </Button>
               </div>
 
-              {process.env.NODE_ENV === 'development' && this.state.error && (
+              {import.meta.env.DEV && this.state.error && (
                 <details className="mt-6 text-left">
                   <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">
                     Error Details (Development)
                   </summary>
                   <div className="mt-2 p-4 bg-muted rounded-md text-xs font-mono overflow-auto">
                     <div className="text-red-600 font-semibold mb-2">
-                      {this.state.error && this.state.error.toString()}
+                      {this.state.error.toString()}
                     </div>
                     <div className="text-muted-foreground whitespace-pre-wrap">
-                      {this.state.errorInfo.componentStack}
+                      {this.state.errorInfo?.componentStack}
                     </div>
                   </div>
                 </details>

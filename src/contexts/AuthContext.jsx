@@ -23,15 +23,22 @@ export function AuthProvider({ children }) {
 
   // Check if user is logged in on initial load
   useEffect(() => {
-    const storedUser = localStorage.getItem("user")
-    const storedSubscription = localStorage.getItem("subscription")
-    if (storedUser) {
-      setUser(JSON.parse(storedUser))
+    try {
+      const storedUser = localStorage.getItem("user")
+      const storedSubscription = localStorage.getItem("subscription")
+      if (storedUser) {
+        setUser(JSON.parse(storedUser))
+      }
+      if (storedSubscription) {
+        setSubscription(JSON.parse(storedSubscription))
+      }
+    } catch (error) {
+      console.error("Failed to restore auth session:", error)
+      localStorage.removeItem("user")
+      localStorage.removeItem("subscription")
+    } finally {
+      setLoading(false)
     }
-    if (storedSubscription) {
-      setSubscription(JSON.parse(storedSubscription))
-    }
-    setLoading(false)
   }, [])
 
   // Login function
