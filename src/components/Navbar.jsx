@@ -1,6 +1,7 @@
+import { LogoMark } from "./Logo"
 import { useState } from "react"
 import { Link, useLocation } from "react-router-dom"
-import { Shield, Menu, X, LogOut } from "lucide-react"
+import { Menu, X, LogOut } from "lucide-react"
 import { useAuth } from "../contexts/AuthContext"
 import { Button } from "./ui/button"
 import { ModeToggle } from "./ModeToggle"
@@ -29,9 +30,7 @@ const Navbar = () => {
         <div className="flex h-16 items-center justify-between gap-4">
           {/* Brand Crest */}
           <Link to="/" className="flex items-center gap-2.5 shrink-0" onClick={closeMenu}>
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-primary/40 bg-primary/15 text-primary">
-              <Shield className="h-4.5 w-4.5" />
-            </div>
+            <LogoMark />
             <span className="font-display text-lg font-bold tracking-tight text-foreground">
               CyberRest
             </span>

@@ -1,9 +1,9 @@
 "use client"
 
+import { LogoMark } from "./Logo"
 import { useMemo, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 import {
-  Shield,
   ShieldCheck,
   Settings,
   User,
@@ -17,8 +17,7 @@ import {
   Search,
   LogOut,
   ChevronDown,
-  ChevronRight,
-} from "lucide-react"
+  ChevronRight } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -103,9 +102,7 @@ function MainSidebar() {
       {/* Brand Header */}
       <SidebarHeader className="border-b border-sidebar-border px-4 py-3.5">
         <Link to="/" onClick={closeMobile} className="flex items-center gap-2.5 group">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md border border-primary/40 bg-primary/15 text-primary transition-colors group-hover:bg-primary/20">
-            <Shield className="h-4.5 w-4.5" />
-          </div>
+          <LogoMark />
           <div className="min-w-0 flex-1">
             <div className="font-display text-base font-bold leading-tight text-foreground">
               CyberRest

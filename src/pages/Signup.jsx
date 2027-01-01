@@ -1,3 +1,4 @@
+import { LogoMark } from "../components/Logo"
 import { useEffect, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -7,7 +8,7 @@ import { Button } from "../components/ui/button"
 import { Input } from "../components/ui/input"
 import { Label } from "../components/ui/label"
 import { Alert, AlertDescription } from "../components/ui/alert"
-import { Shield, Eye, EyeOff, Mail, Lock, User, CheckCircle } from "lucide-react"
+import { Eye, EyeOff, Mail, Lock, User, CheckCircle } from "lucide-react"
 import { motion } from "framer-motion"
 
 const MIN_PASSWORD_LENGTH = 8
@@ -105,7 +106,7 @@ export default function Signup() {
       >
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
-            <Shield className="h-8 w-8 text-primary" />
+            <LogoMark />
             <span className="font-display text-2xl font-bold text-foreground">CyberRest</span>
           </Link>
           <h1 className="font-display text-2xl font-bold text-foreground mb-2">Create your account</h1>

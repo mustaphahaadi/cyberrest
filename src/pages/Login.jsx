@@ -1,3 +1,4 @@
+import { LogoMark } from "../components/Logo"
 import { useState } from "react"
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -7,7 +8,7 @@ import { Button } from "../components/ui/button"
 import { Input } from "../components/ui/input"
 import { Label } from "../components/ui/label"
 import { Alert, AlertDescription } from "../components/ui/alert"
-import { Shield, Eye, EyeOff, Mail, Lock } from "lucide-react"
+import { Eye, EyeOff, Mail, Lock } from "lucide-react"
 
 export default function Login() {
   const [email, setEmail] = useState("")
@@ -59,9 +60,7 @@ export default function Login() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2.5 mb-5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-md border border-primary/40 bg-primary/15 text-primary">
-              <Shield className="h-5 w-5" />
-            </div>
+            <LogoMark className="h-10 w-10" />
             <span className="font-display text-2xl font-bold text-foreground">CyberRest</span>
           </Link>
           <h1 className="font-display text-2xl font-bold text-foreground mb-1">Welcome back</h1>

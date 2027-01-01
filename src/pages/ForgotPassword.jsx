@@ -1,6 +1,7 @@
+import { LogoMark } from "../components/Logo"
 import { useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
-import { ArrowLeft, Shield } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { ErrorNote, Notice, useAction } from "../components/tool-kit"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card"
@@ -66,7 +67,7 @@ export default function ForgotPassword() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
-            <Shield className="h-8 w-8 text-primary" />
+            <LogoMark />
             <span className="font-display text-2xl font-bold text-foreground">CyberRest</span>
           </Link>
           <h1 className="font-display text-2xl font-bold text-foreground">{token ? "Choose a new password" : "Reset your password"}</h1>

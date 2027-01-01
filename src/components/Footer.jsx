@@ -1,3 +1,4 @@
+import { LogoMark } from "./Logo"
 import { post } from "../lib/api"
 import { useState } from "react"
 import { Link } from "react-router-dom"
@@ -71,9 +72,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8">
           <div className="lg:col-span-2">
             <Link to="/" className="flex items-center space-x-2.5 mb-4">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md border border-primary/40 bg-primary/15 text-primary">
-                <Shield className="h-4.5 w-4.5" />
-              </div>
+              <LogoMark />
               <span className="font-display text-xl font-bold">CyberRest</span>
             </Link>
             <p className="text-muted-foreground text-sm mb-6 max-w-md leading-relaxed">

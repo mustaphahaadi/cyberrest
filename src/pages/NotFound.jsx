@@ -1,6 +1,7 @@
+import { LogoMark } from "../components/Logo"
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Shield, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   return (
@@ -13,7 +14,7 @@ export default function NotFound() {
       >
         <div className="mb-8">
           <Link to="/" className="inline-flex items-center gap-2">
-            <Shield className="h-8 w-8 text-primary" />
+            <LogoMark />
             <span className="text-2xl font-bold">CyberRest</span>
           </Link>
         </div>
