@@ -2,54 +2,21 @@ import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
 import Navbar from "../components/Navbar"
 import Footer from "../components/Footer"
-import { Shield, Lock, CheckCircle, BarChart } from "lucide-react"
+import { BarChart, CheckCircle, FileLock, Lock, Search, Shield, Wifi } from "lucide-react"
+import { SECURITY_TOOLS } from "../data/tools"
 
-const products = [
-  {
-    title: "Threat Detection",
-    description: "AI-powered threat detection and response system that protects your digital assets 24/7.",
-    icon: Shield,
-    features: [
-      "Real-time threat monitoring",
-      "AI-powered anomaly detection",
-      "Automated incident response",
-      "Threat intelligence integration"
-    ]
-  },
-  {
-    title: "Vulnerability Management",
-    description: "Comprehensive vulnerability assessment and remediation platform.",
-    icon: Lock,
-    features: [
-      "Automated vulnerability scanning",
-      "Risk assessment and prioritization",
-      "Remediation tracking",
-      "Compliance reporting"
-    ]
-  },
-  {
-    title: "Security Analytics",
-    description: "Advanced analytics and reporting for better security insights.",
-    icon: BarChart,
-    features: [
-      "Real-time security metrics",
-      "Customizable dashboards",
-      "Trend analysis",
-      "Executive reporting"
-    ]
-  },
-  {
-    title: "Compliance Management",
-    description: "Streamline your compliance efforts with automated tools.",
-    icon: CheckCircle,
-    features: [
-      "Regulatory compliance tracking",
-      "Automated compliance checks",
-      "Audit trail management",
-      "Policy enforcement"
-    ]
-  }
-]
+const ABOUT = {
+  Identity: [Lock, "Stronger passwords and two-factor codes"],
+  Monitoring: [BarChart, "Known breaches and vulnerabilities in active use"],
+  "Threat Defense": [Shield, "A second look at suspicious links, messages and files"],
+  Network: [Wifi, "Domain setup, VPN and firewall configuration"],
+  "Data Protection": [FileLock, "Encryption and file checks that run in your browser"],
+  Assessment: [Search, "Find weak spots and get a list of what to fix"],
+  Governance: [CheckCircle, "Compliance tracking, alerts and staff training"],
+}
+const products = Object.entries(ABOUT).map(([title, [icon, description]]) => ({
+  title, icon, description, features: SECURITY_TOOLS.filter((t) => t.category === title),
+}))
 
 export default function Products() {
   return (
@@ -66,10 +33,10 @@ export default function Products() {
             className="text-center max-w-3xl mx-auto"
           >
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-              Our Security Products
+              Every tool in CyberRest
             </h1>
             <p className="text-muted-foreground text-lg mb-8">
-              Comprehensive security solutions designed to protect your business in the digital age.
+              All {SECURITY_TOOLS.length} tools are included in every plan, Free as well. Each check runs when you start it.
             </p>
           </motion.div>
         </div>
@@ -89,7 +56,7 @@ export default function Products() {
                 className="bg-card rounded-xl p-8 shadow-lg hover:shadow-xl transition-shadow"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                  <div className="w-12 h-12 shrink-0 bg-primary/10 rounded-lg flex items-center justify-center">
                     <product.icon className="w-6 h-6 text-primary" />
                   </div>
                   <div>
@@ -97,9 +64,9 @@ export default function Products() {
                     <p className="text-muted-foreground mb-4">{product.description}</p>
                     <ul className="space-y-2">
                       {product.features.map((feature) => (
-                        <li key={feature} className="flex items-center gap-2 text-muted-foreground">
-                          <CheckCircle className="w-5 h-5 text-primary" />
-                          {feature}
+                        <li key={feature.id} className="flex items-start gap-2 text-muted-foreground">
+                          <CheckCircle className="mt-0.5 w-5 h-5 shrink-0 text-primary" />
+                          <span><Link to={feature.path} className="font-medium text-foreground hover:text-primary">{feature.title}</Link>: {feature.description}</span>
                         </li>
                       ))}
                     </ul>
@@ -122,10 +89,10 @@ export default function Products() {
             className="text-center max-w-3xl mx-auto"
           >
             <h2 className="text-3xl font-bold text-foreground mb-4">
-              Ready to Secure Your Business?
+              Try it with your team
             </h2>
             <p className="text-muted-foreground mb-8">
-              Get started with CyberRest today and experience enterprise-grade security.
+              The Free plan has every tool and needs no card.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/signup" className="px-8 py-3 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-colors">

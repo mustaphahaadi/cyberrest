@@ -5,7 +5,7 @@ import { ErrorNote, Notice, useAction } from "../components/tool-kit";
 import { post } from "../lib/api";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { Mail, Phone, MapPin, Clock, Send } from "lucide-react";
+import { Mail, Send } from "lucide-react";
 
 const contactInfo = [
   {
@@ -13,25 +13,7 @@ const contactInfo = [
     title: "Email",
     content: "support@cyberrest.com",
     link: "mailto:support@cyberrest.com"
-  },
-  {
-    icon: Phone,
-    title: "Phone",
-    content: "+1 (555) 123-4567",
-    link: "tel:+15551234567"
-  },
-  {
-    icon: MapPin,
-    title: "Office",
-    content: "123 Security Street, Cyber City, 12345",
-    link: "https://maps.google.com"
   }
-];
-
-const businessHours = [
-  { day: "Monday - Friday", hours: "9:00 AM - 6:00 PM" },
-  { day: "Saturday", hours: "10:00 AM - 4:00 PM" },
-  { day: "Sunday", hours: "Closed" }
 ];
 
 export default function Contact() {
@@ -66,8 +48,7 @@ export default function Contact() {
         >
           <h1 className="text-4xl font-bold mb-4">Contact Us</h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Have questions about our cybersecurity solutions? Our team is here to help.
-            Reach out to us through any of the channels below.
+            Questions about CyberRest, plans or your account? Send us a message.
           </p>
         </motion.div>
 
@@ -178,32 +159,6 @@ export default function Contact() {
                       <p className="text-muted-foreground">{info.content}</p>
                     </div>
                   </motion.a>
-                ))}
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
-              className="bg-card rounded-lg p-8 shadow-lg"
-            >
-              <h2 className="text-2xl font-semibold mb-6">Business Hours</h2>
-              <div className="space-y-4">
-                {businessHours.map((schedule, index) => (
-                  <motion.div
-                    key={schedule.day}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.7 + index * 0.1 }}
-                    className="flex items-center gap-4"
-                  >
-                    <Clock className="w-5 h-5 text-primary" />
-                    <div>
-                      <p className="font-medium">{schedule.day}</p>
-                      <p className="text-muted-foreground">{schedule.hours}</p>
-                    </div>
-                  </motion.div>
                 ))}
               </div>
             </motion.div>

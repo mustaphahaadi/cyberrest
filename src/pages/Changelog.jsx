@@ -5,139 +5,17 @@ import { Calendar, ArrowRight } from "lucide-react"
 const Changelog = () => {
   const releases = [
     {
-      version: "v2.5.0",
-      date: "2023-05-15",
-      title: "Enhanced Security Training Module",
-      description:
-        "Major updates to the Security Training module with new interactive courses and certification options.",
+      version: "January 2027",
+      title: "Workspaces, plans and billing",
+      description: "CyberRest is ready for teams and companies.",
       changes: [
-        {
-          type: "feature",
-          description: "Added 5 new interactive security training courses focused on remote work security",
-        },
-        {
-          type: "feature",
-          description: "Implemented certification tracking and expiration notifications",
-        },
-        {
-          type: "improvement",
-          description: "Enhanced course completion analytics with detailed progress reports",
-        },
-        {
-          type: "improvement",
-          description: "Optimized video streaming for better performance on low bandwidth connections",
-        },
-        {
-          type: "fix",
-          description: "Fixed an issue where course progress wasn't properly saved in certain scenarios",
-        },
-      ],
-    },
-    {
-      version: "v2.4.2",
-      date: "2023-04-28",
-      title: "Bug Fixes and Performance Improvements",
-      description: "This release focuses on stability improvements and bug fixes across the platform.",
-      changes: [
-        {
-          type: "fix",
-          description:
-            "Resolved an issue with the Dark Web Monitor that caused false positives for certain email domains",
-        },
-        {
-          type: "fix",
-          description: "Fixed a UI rendering problem in the dashboard on Safari browsers",
-        },
-        {
-          type: "improvement",
-          description: "Improved loading times for the Vulnerability Assessment tool by 35%",
-        },
-        {
-          type: "improvement",
-          description: "Enhanced API response caching for better performance",
-        },
-      ],
-    },
-    {
-      version: "v2.4.0",
-      date: "2023-04-10",
-      title: "Compliance Checker Update",
-      description:
-        "Major update to the Compliance Checker with support for new regulatory frameworks and enhanced reporting.",
-      changes: [
-        {
-          type: "feature",
-          description: "Added support for GDPR, HIPAA, PCI DSS, and SOC 2 compliance frameworks",
-        },
-        {
-          type: "feature",
-          description: "Implemented customizable compliance reports with executive summaries",
-        },
-        {
-          type: "feature",
-          description: "Added compliance gap analysis with remediation recommendations",
-        },
-        {
-          type: "improvement",
-          description: "Enhanced the compliance dashboard with historical tracking and trend analysis",
-        },
-        {
-          type: "improvement",
-          description: "Updated compliance requirements database with latest regulatory changes",
-        },
-      ],
-    },
-    {
-      version: "v2.3.1",
-      date: "2023-03-22",
-      title: "Device Security Scanner Enhancements",
-      description:
-        "Updates to the Device Security Scanner with improved detection capabilities and performance optimizations.",
-      changes: [
-        {
-          type: "feature",
-          description: "Added detection for 15 new types of IoT device vulnerabilities",
-        },
-        {
-          type: "improvement",
-          description: "Enhanced scanning speed by implementing parallel processing for network scans",
-        },
-        {
-          type: "improvement",
-          description: "Updated vulnerability database with latest CVEs",
-        },
-        {
-          type: "fix",
-          description: "Fixed an issue where certain network configurations would cause incomplete scans",
-        },
-      ],
-    },
-    {
-      version: "v2.3.0",
-      date: "2023-03-05",
-      title: "API & Integrations Release",
-      description: "New API capabilities and third-party integrations to extend the CyberRest platform.",
-      changes: [
-        {
-          type: "feature",
-          description: "Released public API with comprehensive documentation",
-        },
-        {
-          type: "feature",
-          description: "Added integrations with Microsoft 365, Google Workspace, and Slack",
-        },
-        {
-          type: "feature",
-          description: "Implemented webhook support for real-time event notifications",
-        },
-        {
-          type: "feature",
-          description: "Added API key management with granular permission controls",
-        },
-        {
-          type: "improvement",
-          description: "Enhanced API rate limiting with tiered access based on subscription level",
-        },
+        { type: "feature", description: "Every company has its own private workspace, and people join by invitation" },
+        { type: "feature", description: "Free, Premium and Business plans, with invoices and cancellation on the billing page" },
+        { type: "feature", description: "Download your data, or delete your account or workspace, from Settings" },
+        { type: "feature", description: "Email confirmation, sign-in alerts and support tickets" },
+        { type: "improvement", description: "All 20 tools now run real checks and keep a history" },
+        { type: "improvement", description: "Consistent spacing on phones, tablets and large screens" },
+        { type: "fix", description: "The menu no longer covers the page on phones" },
       ],
     },
   ]
@@ -165,7 +43,7 @@ const Changelog = () => {
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-4">Changelog</h1>
         <p className="text-muted-foreground max-w-3xl">
-          Stay up to date with all the latest changes, improvements, and bug fixes to the CyberRest platform.
+          What changed in CyberRest.
         </p>
       </div>
 
@@ -193,9 +71,6 @@ const Changelog = () => {
                         </p>
                       </div>
                     </div>
-                    <p className="mt-1 max-w-2xl text-sm text-muted-foreground flex items-center">
-                      <span className="mr-2">{release.date}</span>
-                    </p>
                     <p className="mt-2 text-muted-foreground">{release.description}</p>
                   </div>
                   <div className="border-t border-border px-4 py-5 sm:px-6">

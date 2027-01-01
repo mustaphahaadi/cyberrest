@@ -28,7 +28,7 @@ const CAPABILITIES = [
     icon: ShieldCheck,
     title: "Unified Security Command",
     description:
-      "Monitor posture scores, alerts, team permissions, and audit trails from one architectural workspace.",
+      "See findings, audit scores, team roles and the audit log in one workspace.",
     tag: "CORE",
   },
   {
@@ -49,7 +49,7 @@ const CAPABILITIES = [
     icon: Activity,
     title: "Admin & RBAC Governance",
     description:
-      "Manage seats, security policies, API keys, usage quotas, and incident tickets across your organization.",
+      "Invite people, set security policies, and manage API keys and support tickets.",
     tag: "ADMIN",
   },
 ]
@@ -78,12 +78,12 @@ const FAQS = [
     a: "No. Encryption, decryption, password generation, and file hashing all execute locally using the browser's native Web Crypto API (`crypto.subtle` and `crypto.getRandomValues`).",
   },
   {
-    q: "Can I manage team roles, policies, and support tickets inside CyberRest?",
-    a: "Yes. The Admin Console, Team & Roles, Usage & Quotas, Settings, and Support Desk are built into the authenticated workspace. For production multi-tenant deployment, connect them to your backend API and database.",
+    q: "Can other customers see my data?",
+    a: "No. Each company gets its own private workspace. Only people you invite can join it, and you decide their role.",
   },
   {
-    q: "How do I preview the dashboard and admin pages?",
-    a: "Use the built-in demo account on the sign-in screen (`demo@example.com` / `password`) to explore the command center, all 20 security tools, and the full admin suite.",
+    q: "Can I try it before paying?",
+    a: "Yes. The Free plan has every tool for up to 3 people, has no end date and needs no card.",
   },
 ]
 
@@ -161,10 +161,10 @@ export default function HomePage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                to="/login"
+                to="/pricing"
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border bg-card px-7 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-accent"
               >
-                Open Demo Console
+                See Pricing
               </Link>
             </motion.div>
           </div>
@@ -333,8 +333,7 @@ export default function HomePage() {
               Built for operators who want clarity, not clutter
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Every surface — public site, security tools, and admin console — follows one cohesive
-              workspace language.
+              Each tool says what it checks, what it found and what to do next.
             </p>
           </div>
 
@@ -366,10 +365,10 @@ export default function HomePage() {
           <div className="grid lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-5 space-y-5">
               <h2 className="font-display text-3xl font-bold text-foreground">
-                A real command center, ready to inspect
+                Keep your whole team on track
               </h2>
               <p className="text-muted-foreground leading-relaxed">
-                Manage seats, review audit events, enforce MFA policies, track scan quotas, and
+                Invite people, review the audit log, require two-factor sign-in, and
                 launch all {SECURITY_TOOLS.length} tools from a responsive collapsible sidebar.
               </p>
               <ul className="space-y-2.5 text-sm text-foreground/90">
@@ -388,10 +387,10 @@ export default function HomePage() {
               </ul>
               <div className="pt-2">
                 <Link
-                  to="/dashboard"
+                  to="/signup"
                   className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
-                  Explore Dashboard
+                  Create Your Workspace
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -401,14 +400,14 @@ export default function HomePage() {
             <div className="lg:col-span-7 rounded-md border border-border bg-card overflow-hidden">
               <div className="flex items-center justify-between border-b border-border bg-sidebar px-4 py-2.5 text-xs">
                 <span className="font-display font-semibold text-foreground">Admin Console</span>
-                <Badge variant="success">SYSTEMS NOMINAL</Badge>
+                <Badge variant="success">EXAMPLE</Badge>
               </div>
               <div className="p-5 space-y-4">
                 <div className="grid grid-cols-3 gap-3">
                   {[
-                    { k: "Posture Score", v: "78/100" },
-                    { k: "Active Seats", v: "18 / 25" },
-                    { k: "Open Alerts", v: "2" },
+                    { k: "Audit Score", v: "78/100" },
+                    { k: "Members", v: "12 / 15" },
+                    { k: "High Findings", v: "2" },
                   ].map((item) => (
                     <div key={item.k} className="rounded-md border border-border bg-background p-3">
                       <div className="text-[11px] text-muted-foreground">{item.k}</div>
@@ -420,9 +419,9 @@ export default function HomePage() {
                 </div>
                 <div className="space-y-2">
                   {[
-                    { title: "MFA enforcement active for Admins", status: "Active", variant: "success" },
-                    { title: "2 accounts flagged for weak credentials", status: "Review", variant: "warning" },
-                    { title: "API key rotation window due in 14 days", status: "Scheduled", variant: "info" },
+                    { title: "Two-factor sign-in is required", status: "Active", variant: "success" },
+                    { title: "2 high-severity findings this week", status: "Review", variant: "warning" },
+                    { title: "API keys expire after 90 days", status: "On", variant: "info" },
                   ].map((row) => (
                     <div
                       key={row.title}
@@ -486,8 +485,7 @@ export default function HomePage() {
               Ready to lock down your workflow?
             </h2>
             <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
-              Launch the interactive dashboard with the demo workspace or create an account to explore
-              every security tool.
+              Create a free account and use every security tool today.
             </p>
             <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link

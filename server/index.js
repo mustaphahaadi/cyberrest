@@ -2,6 +2,7 @@ import crypto from "node:crypto"
 import fs from "node:fs"
 import http from "node:http"
 import path from "node:path"
+import zlib from "node:zlib"
 import { fileURLToPath } from "node:url"
 import { createReporter } from "./alerts.js"
 import { createApp } from "./app.js"
@@ -15,6 +16,16 @@ if (!fs.existsSync(indexFile)) {
   console.error("dist/ is missing. Run `npm run build` first.")
   process.exit(1)
 }
+
+// Without a fixed address, links in emails would use whatever host name the request claims.
+if (process.env.NODE_ENV === "production" && !process.env.PUBLIC_URL && (process.env.RESEND_API_KEY || process.env.STRIPE_SECRET_KEY)) {
+  console.error("Set PUBLIC_URL (for example https://app.example.com) before turning on email or payments.")
+  process.exit(1)
+}
+if (Boolean(process.env.STRIPE_SECRET_KEY) !== Boolean(process.env.STRIPE_WEBHOOK_SECRET))
+  console.warn("Payments stay off until both STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET are set.")
+if (Boolean(process.env.RESEND_API_KEY) !== Boolean(process.env.MAIL_FROM))
+  console.warn("Email stays off until both RESEND_API_KEY and MAIL_FROM are set.")
 
 const dataDir = process.env.DATA_DIR || path.join(root, "server", "data")
 const onError = createReporter(process.env.ERROR_WEBHOOK_URL)
@@ -46,6 +57,16 @@ const TYPES = {
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".txt": "text/plain",
 }
 
+const zipped = new Map()
+/** Sends a file from dist/, compressed when the browser accepts it. Files there never change while running. */
+function send(req, res, headers, key, read) {
+  const small = /text|json|yaml|svg/.test(headers["content-type"]) && /\bgzip\b/.test(req.headers["accept-encoding"] || "")
+  if (small && !zipped.has(key)) zipped.set(key, zlib.gzipSync(read()))
+  const body = small ? zipped.get(key) : read()
+  res.writeHead(200, { ...headers, "content-length": body.length, vary: "accept-encoding", ...(small && { "content-encoding": "gzip" }) })
+  res.end(req.method === "HEAD" ? undefined : body)
+}
+
 const server = http.createServer((req, res) => {
   for (const [name, value] of Object.entries(HEADERS)) res.setHeader(name, value)
   handler(req, res, () => {
@@ -59,11 +80,10 @@ const server = http.createServer((req, res) => {
     const file = path.join(dist, path.normalize(pathname))
     const type = TYPES[path.extname(file)]
     if (type && file.startsWith(dist + path.sep) && fs.existsSync(file)) {
-      res.writeHead(200, { "content-type": type, "cache-control": pathname.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache" })
-      return req.method === "HEAD" ? res.end() : fs.createReadStream(file).pipe(res)
+      return send(req, res, { "content-type": type, "cache-control": pathname.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache" }, file, () => fs.readFileSync(file))
     }
     if (type) return res.writeHead(404).end()
-    res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" }).end(html)
+    send(req, res, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" }, indexFile, () => html)
   })
 })
 const port = Number(process.env.PORT || 3000)

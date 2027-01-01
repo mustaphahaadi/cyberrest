@@ -16,9 +16,9 @@ import {
 
 const FEATURES = [
   {
-    title: "Real-Time Threat Detection",
+    title: "Phishing and Breach Checks",
     description:
-      "Monitor phishing links, compromised accounts, and suspicious activity across every workspace surface.",
+      "Check suspicious links and messages, and find out whether a password or service has leaked.",
     icon: Shield,
     tag: "DEFENSE",
   },
@@ -32,28 +32,28 @@ const FEATURES = [
   {
     title: "Compliance & Governance",
     description:
-      "Track security policies, team roles, and audit events aligned with SOC 2 and ISO 27001 controls.",
+      "Work through GDPR, HIPAA, PCI DSS, ISO 27001 and SOX checklists, with roles, policies and an audit log.",
     icon: ClipboardCheck,
     tag: "GRC",
   },
   {
     title: "Security Analytics",
     description:
-      "Inspect posture trends, tool usage, threat breakdowns, and seat activity without dashboard clutter.",
+      "See findings by severity, tool use over time and how your audit scores change.",
     icon: BarChart3,
     tag: "INSIGHTS",
   },
   {
     title: "Vulnerability Assessment",
     description:
-      "Review endpoint posture, network exposure, and configuration gaps from one structured workflow.",
+      "Upload a package file to find known vulnerabilities, and check your browser and domains for weak settings.",
     icon: Search,
     tag: "ASSESSMENT",
   },
   {
-    title: "Incident & Ticket Triage",
+    title: "Alerts & Support Tickets",
     description:
-      "Prioritize security alerts, escalate findings, and track resolution status with your team.",
+      "Send serious findings to Slack, Discord or your own system, and answer staff questions as tickets.",
     icon: AlertTriangle,
     tag: "RESPONSE",
   },
@@ -77,11 +77,10 @@ export default function FeaturesPage() {
         <Container>
           <div className="max-w-3xl mx-auto text-center">
             <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight">
-              Security capabilities built for modern teams
+              What CyberRest does
             </h1>
             <p className="mt-4 text-lg text-muted-foreground leading-relaxed">
-              Practical cryptographic tools, unified administration, and actionable posture
-              monitoring in a single SaaS platform.
+              Security checks, encryption tools and training, with the controls a team needs.
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Link
@@ -130,10 +129,10 @@ export default function FeaturesPage() {
         <Container>
           <div className="grid md:grid-cols-2 gap-10 items-center max-w-5xl mx-auto">
             <div>
-              <h2 className="font-display text-3xl font-bold mb-4">Ready for your stack</h2>
+              <h2 className="font-display text-3xl font-bold mb-4">Connect your own systems</h2>
               <p className="text-muted-foreground leading-relaxed mb-6">
-                Connect CyberRest to existing identity providers, logging pipelines, and developer
-                workflows as you roll out across production environments.
+                Send findings where your team already works, or record results from your own scripts
+                through the API.
               </p>
               <Link
                 to="/developer"
@@ -145,7 +144,7 @@ export default function FeaturesPage() {
             </div>
 
             <div className="rounded-md border border-border bg-card p-6">
-              <h3 className="font-display text-base font-semibold mb-4">Planned & Supported Integrations</h3>
+              <h3 className="font-display text-base font-semibold mb-4">Works with</h3>
               <div className="grid sm:grid-cols-2 gap-3">
                 {INTEGRATIONS.map((item) => (
                   <div

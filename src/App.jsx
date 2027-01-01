@@ -21,7 +21,6 @@ const AboutPage = lazy(() => import("./pages/AboutPage"));
 const Blog = lazy(() => import("./pages/Blog"));
 const PricingPage = lazy(() => import("./pages/PricingPage"));
 const FeaturesPage = lazy(() => import("./pages/FeaturesPage"));
-const CareersPage = lazy(() => import("./pages/CareersPage"));
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
 const PoliciesPage = lazy(() => import("./pages/PoliciesPage"));
 const DocsPage = lazy(() => import("./pages/DocsPage"));
@@ -124,7 +123,7 @@ function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/features" element={<FeaturesPage />} />
             <Route path="/pricing" element={<PricingPage />} />
-            <Route path="/careers" element={<CareersPage />} />
+            <Route path="/careers" element={<Navigate to="/about" replace />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/policies" element={<PoliciesPage />} />

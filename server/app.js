@@ -90,6 +90,13 @@ export async function createApp({ dataDir, dbFile, env = process.env, now = Date
   }
   const mailQuietly = (...args) => sendMail(...args).catch((err) => log("Mail failed:", err.message))
 
+  // Only confirmed addresses, so nobody can point these at a stranger.
+  const tell = (people, subject, body) => {
+    if (mailReady) for (const { email: to } of people) mailQuietly(to, subject, body)
+  }
+  const operators = () => db.all("SELECT * FROM users WHERE operator = 1 AND is_demo = 0 AND email_verified = 1 AND status = 'active'")
+  const adminsOf = (workspace) => db.all("SELECT * FROM users WHERE workspace_id = ? AND role = 'admin' AND email_verified = 1 AND status = 'active'", workspace)
+
   const pref = (userId, key, fallback) => {
     const row = db.get("SELECT value FROM prefs WHERE user_id = ? AND key = ?", userId, key)
     return row ? JSON.parse(row.value) : fallback
@@ -510,6 +517,9 @@ export async function createApp({ dataDir, dbFile, env = process.env, now = Date
       ctx.user.id, text(body.subject, "Subject", 150), oneOf(body.category, ["general", "security", "billing", "api"], "Category"),
       oneOf(body.priority, ["low", "medium", "high"], "Priority"), oneOf(body.audience ?? "workspace", ["workspace", "platform"], "Audience"), now())
     if (description) db.run("INSERT INTO ticket_messages (ticket_id, author, body, ts) VALUES (?,?,?,?)", lastInsertRowid, ctx.user.email, description, now())
+    const platform = body.audience === "platform"
+    tell((platform ? operators() : adminsOf(ctx.user.workspace_id)).filter((u) => u.id !== ctx.user.id),
+      `New support request #${lastInsertRowid}`, `${ctx.user.email} asked: ${body.subject.trim()}\n\nAnswer it here: ${originOf(ctx)}/dashboard/${platform ? "platform" : "support"}`)
     return { id: Number(lastInsertRowid) }
   })
   const findTicket = (ctx) => {
@@ -525,6 +535,13 @@ export async function createApp({ dataDir, dbFile, env = process.env, now = Date
     const ticket = findTicket(ctx)
     const author = ticket.workspace_id === ctx.user.workspace_id ? ctx.user.email : "CyberRest support"
     db.run("INSERT INTO ticket_messages (ticket_id, author, body, ts) VALUES (?,?,?,?)", ticket.id, author, text(ctx.body.body, "Reply", 5000), now())
+    if (ticket.user_id === ctx.user.id) {
+      const platform = ticket.audience === "platform"
+      tell((platform ? operators() : adminsOf(ticket.workspace_id)).filter((u) => u.id !== ctx.user.id),
+        `Reply on support request #${ticket.id}`, `${ctx.user.email} replied. Read it here: ${originOf(ctx)}/dashboard/${platform ? "platform" : "support"}`)
+    } else {
+      tell([findUser(ticket.user_id)].filter((u) => u.email_verified), `Reply on your support request #${ticket.id}`, `${author} replied to "${ticket.subject}". Read it here: ${originOf(ctx)}/dashboard/support`)
+    }
     return {}
   })
   on("PATCH", "/tickets/:id", "viewer", (ctx) => {
@@ -541,6 +558,7 @@ export async function createApp({ dataDir, dbFile, env = process.env, now = Date
     } else {
       db.run("INSERT INTO inbox (kind, name, email, body, ts) VALUES ('contact', ?, ?, ?, ?)",
         text(ctx.body.name, "Name", 100), address, text(ctx.body.message, "Message", 5000), now())
+      tell(operators(), "New message from the contact form", `From ${ctx.body.name.trim()} <${address}>\n\n${ctx.body.message.trim()}`)
     }
     return {}
   })
@@ -919,7 +937,12 @@ export async function createApp({ dataDir, dbFile, env = process.env, now = Date
   }
 
   async function handler(req, res, next) {
-    const url = new URL(req.url, "http://localhost")
+    let url
+    try {
+      url = new URL(req.url, "http://localhost")
+    } catch {
+      return res.writeHead(400).end()
+    }
     if (!url.pathname.startsWith("/api/")) return next()
     const proxied = env.TRUST_PROXY === "1"
     const forwarded = proxied && req.headers["x-forwarded-for"]?.split(",").at(-1).trim()

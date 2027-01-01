@@ -80,7 +80,7 @@ export const SECURITY_TOOLS = [
   {
     id: "network-scanner",
     title: "Network Scanner",
-    description: "Check a domain's setup and local open ports",
+    description: "Check a domain's email and DNS security",
     category: "Network",
     icon: Wifi,
     path: "/dashboard/tools/network-scanner",

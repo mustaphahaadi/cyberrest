@@ -61,7 +61,7 @@ All are optional environment variables.
 | `BACKUPS` | `0` turns daily backups off |
 | `ERROR_WEBHOOK_URL` | Slack or Discord webhook that hears about server errors |
 | `APP_SECRET` | Encrypts two-factor secrets. Without it, one is generated in `DATA_DIR` |
-| `PUBLIC_URL` | Public address, used in links and origin checks |
+| `PUBLIC_URL` | Public address, used in links and origin checks. Required in production once email or payments are on |
 | `TRUST_PROXY` | Set to `1` behind a reverse proxy so client addresses are right |
 | `DEMO_ACCOUNT` | `1` or `0` to force the demo account on or off |
 | `ENABLE_LAN_SCAN` | `1` allows local port scans in production, only for the workspace that runs the server |

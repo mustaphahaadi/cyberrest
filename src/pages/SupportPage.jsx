@@ -2,33 +2,21 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { Mail, Phone, MessageCircle, Clock } from "lucide-react";
+import { Mail, MessageCircle } from "lucide-react";
 
 const supportChannels = [
   {
     icon: Mail,
     title: "Email Support",
-    description: "Reach out to us via email for any queries.",
+    description: "For questions about plans or your account.",
     value: "support@cyberrest.com",
-  },
-  {
-    icon: Phone,
-    title: "Phone Support",
-    description: "Call us for urgent issues.",
-    value: "+1 800 123 4567",
   },
   {
     icon: MessageCircle,
     title: "Support Tickets",
-    description: "Signed in? Your workspace admins can help.",
+    description: "Signed in? Ask your workspace admins or CyberRest support.",
     value: "Open a ticket",
     to: "/dashboard/support",
-  },
-  {
-    icon: Clock,
-    title: "Response Time",
-    description: "We typically respond within 1 business day.",
-    value: "<24h",
   },
 ];
 
@@ -63,7 +51,7 @@ export default function SupportPage() {
             Need help? Choose a support channel or browse our FAQs below.
           </p>
         </motion.div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto gap-8 mb-16">
           {supportChannels.map((channel) => (
             <motion.div
               key={channel.title}

@@ -2,7 +2,7 @@ import { LogoMark } from "./Logo"
 import { post } from "../lib/api"
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { Shield, Mail, Phone, MapPin, CheckCircle } from "lucide-react"
+import { Shield, Mail, CheckCircle } from "lucide-react"
 import { TwitterIcon, LinkedInIcon, GitHubIcon } from "./icons/BrandIcons"
 
 const Footer = () => {
@@ -21,7 +21,6 @@ const Footer = () => {
     ],
     company: [
       { name: "About", href: "/about" },
-      { name: "Careers", href: "/careers" },
       { name: "Blog", href: "/blog" },
       { name: "Solutions", href: "/solutions" },
       { name: "Contact", href: "/contact" },
@@ -77,21 +76,12 @@ const Footer = () => {
               <span className="font-display text-xl font-bold">CyberRest</span>
             </Link>
             <p className="text-muted-foreground text-sm mb-6 max-w-md leading-relaxed">
-              Next-generation cybersecurity platform providing real client-side cryptographic tools,
-              threat monitoring, and unified team security administration.
+              Security checks, encryption tools and training for teams, in one workspace.
             </p>
             <div className="space-y-2 text-sm text-muted-foreground">
               <div className="flex items-center space-x-2">
                 <Mail className="h-4 w-4 text-primary" />
                 <span>support@cyberrest.com</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Phone className="h-4 w-4 text-primary" />
-                <span>+1 (555) 123-4567</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <MapPin className="h-4 w-4 text-primary" />
-                <span>San Francisco, CA</span>
               </div>
             </div>
           </div>
@@ -124,7 +114,7 @@ const Footer = () => {
                 Stay Updated
               </h3>
               <p className="text-muted-foreground text-sm mb-3">
-                Get security advisories and platform release notes delivered to your inbox.
+                Occasional security advice and product news.
               </p>
               <form onSubmit={handleSubscribe} className="flex space-x-2" noValidate>
                 <input
@@ -149,7 +139,7 @@ const Footer = () => {
               {subscribed && (
                 <p className="mt-2 text-xs text-success flex items-center gap-1">
                   <CheckCircle className="h-3.5 w-3.5" />
-                  Thanks! You've been added to our demo mailing list.
+                  Thanks! You're on the list.
                 </p>
               )}
             </div>
@@ -178,11 +168,11 @@ const Footer = () => {
           <div className="flex items-center space-x-6 text-xs text-muted-foreground">
             <div className="flex items-center space-x-1.5">
               <Shield className="h-3.5 w-3.5 text-success" />
-              <span>Zero-Knowledge Local Crypto</span>
+              <span>Encryption runs in your browser</span>
             </div>
             <div className="flex items-center space-x-1.5">
               <Shield className="h-3.5 w-3.5 text-primary" />
-              <span>RBAC Ready</span>
+              <span>Roles for every team</span>
             </div>
           </div>
         </div>

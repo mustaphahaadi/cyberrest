@@ -17,7 +17,7 @@ export default function AboutPage() {
               About CyberRest
             </h1>
             <p className="text-xl text-muted-foreground">
-              Empowering organizations with cutting-edge cybersecurity solutions
+              Practical security for teams without a security department
             </p>
           </div>
         </Container>
@@ -30,57 +30,32 @@ export default function AboutPage() {
             <div>
               <h2 className="text-3xl font-bold mb-6">Our Mission</h2>
               <p className="text-lg text-muted-foreground mb-6">
-                At CyberRest, we're dedicated to revolutionizing cybersecurity through innovative solutions that protect businesses and individuals in an increasingly complex digital landscape.
+                CyberRest brings everyday security checks, encryption tools and staff training into one place.
               </p>
               <p className="text-lg text-muted-foreground">
-                Our mission is to make advanced cybersecurity accessible, understandable, and effective for organizations of all sizes.
+                We want good security habits to be easy to understand and easy to keep, whatever the size of your team.
               </p>
             </div>
             <div className="bg-primary/5 p-8 rounded-lg">
-              <h3 className="text-2xl font-semibold mb-4">Why Choose Us?</h3>
+              <h3 className="text-2xl font-semibold mb-4">How we work</h3>
               <ul className="space-y-4">
                 <li className="flex items-start">
                   <span className="text-primary mr-2">✓</span>
-                  <span>Industry-leading security solutions</span>
+                  <span>Encryption runs in your browser, so we cannot read your vaults</span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-primary mr-2">✓</span>
-                  <span>24/7 expert support</span>
+                  <span>Every tool is on every plan, including Free</span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-primary mr-2">✓</span>
-                  <span>Continuous innovation</span>
+                  <span>Each tool says what it sends and where</span>
                 </li>
                 <li className="flex items-start">
                   <span className="text-primary mr-2">✓</span>
-                  <span>Proven track record</span>
+                  <span>You can download or delete your data at any time</span>
                 </li>
               </ul>
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* Team Section */}
-      <section className="py-16 bg-primary/5">
-        <Container>
-          <h2 className="text-3xl font-bold text-center mb-12">Our Leadership Team</h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            {/* Add team member cards here */}
-            <div className="bg-background p-6 rounded-lg shadow-sm">
-              <div className="w-24 h-24 rounded-full bg-primary/10 mx-auto mb-4"></div>
-              <h3 className="text-xl font-semibold text-center mb-2">John Doe</h3>
-              <p className="text-muted-foreground text-center">CEO & Founder</p>
-            </div>
-            <div className="bg-background p-6 rounded-lg shadow-sm">
-              <div className="w-24 h-24 rounded-full bg-primary/10 mx-auto mb-4"></div>
-              <h3 className="text-xl font-semibold text-center mb-2">Jane Smith</h3>
-              <p className="text-muted-foreground text-center">CTO</p>
-            </div>
-            <div className="bg-background p-6 rounded-lg shadow-sm">
-              <div className="w-24 h-24 rounded-full bg-primary/10 mx-auto mb-4"></div>
-              <h3 className="text-xl font-semibold text-center mb-2">Mike Johnson</h3>
-              <p className="text-muted-foreground text-center">Head of Security</p>
             </div>
           </div>
         </Container>
@@ -91,9 +66,9 @@ export default function AboutPage() {
         <Container>
           <div className="bg-primary text-primary-foreground rounded-lg p-8 text-center">
             <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
-            <p className="text-lg mb-6">Join thousands of organizations trusting CyberRest for their security needs.</p>
+            <p className="text-lg mb-6">Create a free account. You do not need a card.</p>
             <Button asChild variant="secondary" size="lg">
-              <Link to="/contact?subject=Sales">Contact Sales</Link>
+              <Link to="/signup">Create a free account</Link>
             </Button>
           </div>
         </Container>

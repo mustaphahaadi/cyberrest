@@ -2,74 +2,44 @@ import Navbar from "../components/Navbar"
 import Footer from "../components/Footer"
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Shield, Lock, Wifi, CheckSquare, Bell, ShieldAlert } from "lucide-react";
+import { Shield, EyeOff, Lock, Wifi, CheckSquare, ShieldAlert } from "lucide-react";
 
 const solutions = [
   {
-    title: "Threat Detection",
-    description: "Advanced threat detection and monitoring system that identifies and alerts you to potential security risks in real-time.",
-    icon: Shield,
-    features: [
-      "Real-time threat monitoring",
-      "Automated alerts",
-      "Threat intelligence integration",
-      "Customizable detection rules"
-    ]
-  },
-  {
-    title: "Vulnerability Assessment",
-    description: "Comprehensive vulnerability scanning and assessment tools to identify and fix security weaknesses before they can be exploited.",
-    icon: ShieldAlert,
-    features: [
-      "Automated vulnerability scanning",
-      "Risk scoring and prioritization",
-      "Remediation guidance",
-      "Compliance reporting"
-    ]
-  },
-  {
-    title: "Network Security",
-    description: "Protect your network infrastructure with advanced security tools and monitoring capabilities.",
-    icon: Wifi,
-    features: [
-      "Network traffic analysis",
-      "Intrusion detection",
-      "Firewall management",
-      "VPN solutions"
-    ]
-  },
-  {
-    title: "Data Protection",
-    description: "Secure your sensitive data with encryption, access controls, and data loss prevention tools.",
+    title: "Protect staff accounts",
+    description: "Stolen and reused passwords are a common way in.",
     icon: Lock,
-    features: [
-      "Data encryption",
-      "Access control management",
-      "Data loss prevention",
-      "Secure file sharing"
-    ]
+    features: ["Check and generate passwords", "See whether a password has leaked", "Keep authenticator codes in an encrypted vault", "Require two-factor sign-in for your workspace"]
   },
   {
-    title: "Security Monitoring",
-    description: "24/7 security monitoring and alerting system to keep your systems protected around the clock.",
-    icon: Bell,
-    features: [
-      "Real-time monitoring",
-      "Automated alerts",
-      "Incident response",
-      "Security dashboards"
-    ]
+    title: "Stop phishing and bad files",
+    description: "Give people somewhere to check before they click or open.",
+    icon: ShieldAlert,
+    features: ["Check suspicious links and messages", "Look inside files for warning signs", "Short courses with quizzes and certificates"]
   },
   {
-    title: "Compliance Management",
-    description: "Stay compliant with industry regulations and standards with our comprehensive compliance tools.",
+    title: "Find known weaknesses",
+    description: "Learn what needs fixing, most important first.",
+    icon: Shield,
+    features: ["Find vulnerable packages in your software", "Check this browser and device", "See vulnerabilities being exploited now", "Guided audit with a to-do list"]
+  },
+  {
+    title: "Set up your network",
+    description: "Get the configuration right without learning every option.",
+    icon: Wifi,
+    features: ["Check a domain's email and DNS security", "Generate a WireGuard VPN setup", "Build and export Linux firewall rules"]
+  },
+  {
+    title: "Keep information private",
+    description: "Encryption happens in your browser, before anything is saved.",
+    icon: EyeOff,
+    features: ["Encrypt text with a passphrase", "Notes only you can open", "Confirm a file has not changed"]
+  },
+  {
+    title: "Show your work",
+    description: "Keep track of progress and who did what.",
     icon: CheckSquare,
-    features: [
-      "Regulatory compliance",
-      "Audit trails",
-      "Policy management",
-      "Compliance reporting"
-    ]
+    features: ["Track GDPR, HIPAA, PCI DSS, ISO 27001 and SOX", "Audit log that shows if it was altered", "Send serious findings to Slack or Discord"]
   }
 ];
 
@@ -110,15 +80,14 @@ export default function Solutions() {
             className="text-center max-w-3xl mx-auto"
           >
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-              Comprehensive Security Solutions
+              What you can do with CyberRest
             </h1>
             <p className="text-lg text-muted-foreground mb-8">
-              Protect your digital assets with our suite of advanced security solutions.
-              From threat detection to compliance management, we've got you covered.
+              Practical help for small teams that do not have a security department.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Link
-                to="/contact"
+                to="/signup"
                 className="bg-primary text-primary-foreground px-6 py-3 rounded-lg hover:bg-primary/90 transition-colors"
               >
                 Get Started
@@ -180,17 +149,16 @@ export default function Solutions() {
             className="text-center max-w-3xl mx-auto"
           >
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
-              Ready to Secure Your Digital Assets?
+              Start with the free plan
             </h2>
             <p className="text-lg text-muted-foreground mb-8">
-              Join thousands of businesses that trust CyberRest for their security needs.
-              Get started today and experience enterprise-grade security.
+              Every tool is included and you do not need a card.
             </p>
             <Link
-              to="/contact"
+              to="/signup"
               className="inline-block bg-primary text-primary-foreground px-8 py-4 rounded-lg hover:bg-primary/90 transition-colors"
             >
-              Contact Sales
+              Create a free account
             </Link>
           </motion.div>
         </div>
