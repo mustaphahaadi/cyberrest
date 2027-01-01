@@ -9,115 +9,9 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Copy, Lock, Unlock, RefreshCw, AlertCircle, Check, Info } from "lucide-react"
-
-const PBKDF2_ITERATIONS = 100000
-const SALT_BYTES = 16
-const IV_BYTES = 12
-const ENVELOPE_PREFIX = "CR1"
-
-function bytesToBase64(bytes) {
-  let binary = ""
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i])
-  }
-  return btoa(binary)
-}
-
-function base64ToBytes(base64) {
-  const binary = atob(base64)
-  const bytes = new Uint8Array(binary.length)
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i)
-  }
-  return bytes
-}
-
-async function deriveKey(password, salt, keyLength) {
-  const encoder = new TextEncoder()
-  const keyMaterial = await globalThis.crypto.subtle.importKey(
-    "raw",
-    encoder.encode(password),
-    "PBKDF2",
-    false,
-    ["deriveKey"]
-  )
-  return globalThis.crypto.subtle.deriveKey(
-    {
-      name: "PBKDF2",
-      salt,
-      iterations: PBKDF2_ITERATIONS,
-      hash: "SHA-256",
-    },
-    keyMaterial,
-    { name: "AES-GCM", length: keyLength },
-    false,
-    ["encrypt", "decrypt"]
-  )
-}
-
-async function encryptText(plaintext, password, algorithm) {
-  if (!globalThis.crypto?.subtle) {
-    throw new Error("Web Crypto API is unavailable. Please use HTTPS or localhost.")
-  }
-  if (!plaintext || !password) {
-    throw new Error("Text and password are required.")
-  }
-
-  const keyLength = algorithm === "aes-128-gcm" ? 128 : 256
-  const salt = globalThis.crypto.getRandomValues(new Uint8Array(SALT_BYTES))
-  const iv = globalThis.crypto.getRandomValues(new Uint8Array(IV_BYTES))
-  const key = await deriveKey(password, salt, keyLength)
-  const encoder = new TextEncoder()
-  const ciphertext = await globalThis.crypto.subtle.encrypt(
-    { name: "AES-GCM", iv },
-    key,
-    encoder.encode(plaintext)
-  )
-
-  return [
-    ENVELOPE_PREFIX,
-    algorithm,
-    bytesToBase64(salt),
-    bytesToBase64(iv),
-    bytesToBase64(new Uint8Array(ciphertext)),
-  ].join(":")
-}
-
-async function decryptText(envelope, password) {
-  if (!globalThis.crypto?.subtle) {
-    throw new Error("Web Crypto API is unavailable. Please use HTTPS or localhost.")
-  }
-  if (!envelope || !password) {
-    throw new Error("Encrypted text and password are required.")
-  }
-
-  const parts = envelope.trim().split(":")
-  if (parts.length !== 5 || parts[0] !== ENVELOPE_PREFIX) {
-    throw new Error("Invalid encrypted payload format. Expected a CyberRest CR1 AES-GCM payload.")
-  }
-
-  const [, alg, saltB64, ivB64, cipherB64] = parts
-  if (alg !== "aes-256-gcm" && alg !== "aes-128-gcm") {
-    throw new Error(`Unsupported algorithm "${alg}" in payload.`)
-  }
-
-  const keyLength = alg === "aes-128-gcm" ? 128 : 256
-  const salt = base64ToBytes(saltB64)
-  const iv = base64ToBytes(ivB64)
-  const ciphertext = base64ToBytes(cipherB64)
-  const key = await deriveKey(password, salt, keyLength)
-
-  try {
-    const plaintextBuffer = await globalThis.crypto.subtle.decrypt(
-      { name: "AES-GCM", iv },
-      key,
-      ciphertext
-    )
-    return new TextDecoder().decode(plaintextBuffer)
-  } catch {
-    throw new Error("Decryption failed. Check that your password is correct and the payload was not modified.")
-  }
-}
+import { ToolHeader } from "@/components/tool-kit"
+import { recordRun } from "@/lib/api"
+import { decryptText, encryptText } from "@/lib/security/text"
 
 export default function EncryptionTool() {
   const [inputText, setInputText] = useState("")
@@ -137,9 +31,11 @@ export default function EncryptionTool() {
       if (mode === "encrypt") {
         const encrypted = await encryptText(inputText, password, algorithm)
         setOutputText(encrypted)
+        recordRun("encryption-tool", "Encrypted text")
       } else {
         const decrypted = await decryptText(inputText, password)
         setOutputText(decrypted)
+        recordRun("encryption-tool", "Decrypted text")
       }
     } catch (err) {
       setError(err.message)
@@ -168,12 +64,14 @@ export default function EncryptionTool() {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="space-y-6">
+      <ToolHeader title="Encryption Tool" privacy="Encryption happens on this device. Nothing is sent.">Protect text with a password before you store or send it.</ToolHeader>
+      <div className="grid gap-6 md:grid-cols-2">
       <Card className="md:col-span-2">
         <CardHeader>
           <CardTitle>Encryption / Decryption Tool</CardTitle>
           <CardDescription>
-            Real browser-side AES-GCM authenticated encryption with PBKDF2-SHA256 key derivation (100,000 iterations)
+            Encrypts on this device with AES-GCM. Keys come from your password through 600,000 rounds of PBKDF2
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -318,7 +216,7 @@ export default function EncryptionTool() {
                     className="absolute right-2 top-2"
                     onClick={copyToClipboard}
                   >
-                    {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+                    {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
                   </Button>
                 )}
               </div>
@@ -336,6 +234,7 @@ export default function EncryptionTool() {
           </div>
         </CardFooter>
       </Card>
+      </div>
     </div>
   )
 }

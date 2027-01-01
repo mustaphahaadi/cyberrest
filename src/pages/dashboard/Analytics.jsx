@@ -1,208 +1,55 @@
-"use client";
-
-import { useState } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../components/ui/card";
-import { Button } from "../../components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
-import { Badge } from "../../components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../../components/ui/select";
-import {
-  BarChart,
-  LineChart,
-  PieChart,
-  Calendar,
-  Download,
-  Filter,
-  RefreshCw,
-  TrendingUp,
-  TrendingDown,
-  AlertTriangle,
-  Shield,
-  Lock,
-  Eye,
-  FileText,
-  Users,
-  Zap,
-  Laptop,
-  Smartphone,
-  Tablet,
-  Globe,
-  Search,
-  Activity,
-} from "lucide-react";
-import { motion } from "framer-motion";
+import { useState } from "react"
+import { RefreshCw } from "lucide-react"
+import { BarChart, BarList } from "../../components/charts"
+import { Empty, ErrorNote, Select, Stat, ToolHeader, scoreTone } from "../../components/tool-kit"
+import { Button } from "../../components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card"
+import { useApi } from "../../lib/api"
+import { fillDays, toolTitle } from "../../lib/activity"
+import { formatDate } from "../../lib/format"
 
 export default function Analytics() {
-  const [dateRange, setDateRange] = useState("30d");
-  const [isLoading, setIsLoading] = useState(false);
-
-  // Mock data for charts and analytics
-  const securityScoreData = {
-    current: 78,
-    previous: 72,
-    change: 6,
-    history: [65, 68, 70, 69, 72, 74, 73, 75, 78],
-  };
-
-  const threatData = {
-    total: 142,
-    blocked: 138,
-    critical: 4,
-    byType: [
-      { name: "Phishing", value: 68 },
-      { name: "Malware", value: 42 },
-      { name: "Data Breach", value: 18 },
-      { name: "Unauthorized Access", value: 14 },
-    ],
-    byTime: [12, 8, 15, 22, 18, 10, 14, 20, 23],
-  };
-
-  const toolUsageData = {
-    total: 856,
-    mostUsed: [
-      { name: "Password Analyzer", count: 210 },
-      { name: "Data Breach Scanner", count: 185 },
-      { name: "Dark Web Monitor", count: 142 },
-      { name: "Phishing Detector", count: 98 },
-      { name: "Security Training", count: 76 },
-    ],
-    byDay: [35, 42, 38, 30, 45, 48, 40, 36, 42],
-  };
-
-  const userActivityData = {
-    activeUsers: 18,
-    totalUsers: 25,
-    newUsers: 3,
-    byDevice: [
-      { name: "Desktop", value: 62 },
-      { name: "Mobile", value: 28 },
-      { name: "Tablet", value: 10 },
-    ],
-    byLocation: [
-      { name: "United States", value: 45 },
-      { name: "United Kingdom", value: 20 },
-      { name: "Canada", value: 15 },
-      { name: "Germany", value: 10 },
-      { name: "Other", value: 10 },
-    ],
-  };
-
-  const refreshData = () => {
-    setIsLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 1500);
-  };
-
-  const getDeviceIcon = (deviceName) => {
-    switch (deviceName.toLowerCase()) {
-      case "desktop":
-        return <Laptop className="h-4 w-4" />;
-      case "mobile":
-        return <Smartphone className="h-4 w-4" />;
-      case "tablet":
-        return <Tablet className="h-4 w-4" />;
-      default:
-        return <Globe className="h-4 w-4" />;
-    }
-  };
-
-  const stats = [
-    {
-      title: "Total Scans",
-      value: "1,234",
-      change: "+12.5%",
-      icon: Activity,
-    },
-    {
-      title: "Threats Detected",
-      value: "23",
-      change: "-5.2%",
-      icon: AlertTriangle,
-    },
-    {
-      title: "Security Score",
-      value: "92%",
-      change: "+2.1%",
-      icon: Shield,
-    },
-  ]
-
+  const [days, setDays] = useState(30)
+  const { data, error, reload } = useApi(`/stats?days=${days}`)
+  const severities = ["critical", "high", "medium", "low", "info"].map((s) => ({ label: s, value: data?.bySeverity.find((x) => x.severity === s)?.n || 0 }))
+  const latest = data?.auditScores.at(-1)?.score
   return (
-    <div className="p-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="flex items-center gap-3 mb-6">
-          <BarChart className="h-6 w-6 text-cyan-400" />
-          <h1 className="text-2xl font-bold text-white">Analytics</h1>
+    <div className="space-y-6">
+      <ToolHeader title="Analytics" action={
+        <div className="flex gap-2">
+          <Select aria-label="Period" className="h-9 w-36" value={days} onChange={(e) => setDays(Number(e.target.value))}><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option></Select>
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={reload}><RefreshCw className="h-3.5 w-3.5" /> Refresh</Button>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          {stats.map((stat) => (
-            <motion.div
-              key={stat.title}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="bg-slate-800/50 rounded-xl p-6"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <stat.icon className="h-8 w-8 text-cyan-400" />
-                <span className={`text-sm font-medium ${
-                  stat.change.startsWith("+") ? "text-green-400" : "text-red-400"
-                }`}>
-                  {stat.change}
-                </span>
+      }>{data?.scope === "workspace" ? "What everyone in the workspace has checked and found." : "What you have checked and found."}</ToolHeader>
+      <ErrorNote>{error}</ErrorNote>
+      {data && (
+        <>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <Stat label="Checks run" value={data.total} />
+            <Stat label="High-risk findings" value={severities[0].value + severities[1].value} tone={severities[0].value + severities[1].value ? "text-destructive" : undefined} />
+            <Stat label="Latest audit score" value={latest === undefined ? "—" : `${latest}/100`} tone={latest === undefined ? undefined : scoreTone(latest)} />
+            {data.scope === "workspace" ? <Stat label="Active people" value={data.activeUsers} /> : <Stat label="Tools used" value={data.byTool.length} />}
+          </div>
+          {data.total === 0 ? <Card><Empty>No activity in this period. Run a tool and its result will appear here.</Empty></Card> : (
+            <>
+              <Card>
+                <CardHeader><CardTitle className="text-lg">Checks over time</CardTitle><CardDescription>{days > 31 ? "Per week" : "Per day"}, UTC</CardDescription></CardHeader>
+                <CardContent><BarChart label="Checks over time" data={fillDays(data.byDay, days)} /></CardContent>
+              </Card>
+              <div className="grid gap-4 lg:grid-cols-2">
+                <Card><CardHeader><CardTitle className="text-lg">Results by severity</CardTitle></CardHeader><CardContent><BarList data={severities} /></CardContent></Card>
+                <Card><CardHeader><CardTitle className="text-lg">Most used tools</CardTitle></CardHeader><CardContent><BarList data={data.byTool.slice(0, 6).map((t) => ({ label: toolTitle(t.tool), value: t.n }))} /></CardContent></Card>
               </div>
-              <h3 className="text-2xl font-bold text-white mb-1">{stat.value}</h3>
-              <p className="text-slate-400">{stat.title}</p>
-            </motion.div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="bg-slate-800/50 rounded-xl p-6"
-          >
-            <h3 className="text-lg font-semibold text-white mb-4">Scan Activity</h3>
-            <div className="h-[300px] flex items-center justify-center">
-              <LineChart className="h-32 w-32 text-slate-600" />
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="bg-slate-800/50 rounded-xl p-6"
-          >
-            <h3 className="text-lg font-semibold text-white mb-4">Threat Distribution</h3>
-            <div className="h-[300px] flex items-center justify-center">
-              <PieChart className="h-32 w-32 text-slate-600" />
-            </div>
-          </motion.div>
-        </div>
-      </motion.div>
+              {data.auditScores.length > 0 && (
+                <Card>
+                  <CardHeader><CardTitle className="text-lg">Audit scores</CardTitle><CardDescription>Out of 100, each time an audit was finished</CardDescription></CardHeader>
+                  <CardContent><BarChart label="Audit scores" max={100} data={data.auditScores.slice(-16).map((s) => ({ key: s.ts, label: formatDate(s.ts), value: s.score }))} /></CardContent>
+                </Card>
+              )}
+            </>
+          )}
+        </>
+      )}
     </div>
-  );
+  )
 }

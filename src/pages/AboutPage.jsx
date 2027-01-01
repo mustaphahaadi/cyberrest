@@ -1,3 +1,6 @@
+import Navbar from "../components/Navbar"
+import Footer from "../components/Footer"
+import { Link } from "react-router-dom"
 import React from 'react';
 import { Container } from '../components/ui/container';
 import { Button } from '../components/ui/button';
@@ -5,6 +8,8 @@ import { Button } from '../components/ui/button';
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-background">
+      <Navbar />
+      <main>
       {/* Hero Section */}
       <section className="py-20 bg-primary/5">
         <Container>
@@ -88,12 +93,14 @@ export default function AboutPage() {
           <div className="bg-primary text-primary-foreground rounded-lg p-8 text-center">
             <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
             <p className="text-lg mb-6">Join thousands of organizations trusting CyberRest for their security needs.</p>
-            <Button variant="secondary" size="lg">
-              Contact Sales
+            <Button asChild variant="secondary" size="lg">
+              <Link to="/contact?subject=Sales">Contact Sales</Link>
             </Button>
           </div>
         </Container>
       </section>
+      </main>
+      <Footer />
     </div>
   );
 } 

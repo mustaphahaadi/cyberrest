@@ -1,29 +1,58 @@
-import { useState, Children, cloneElement } from "react"
+import { createContext, useContext, useId, useState } from "react"
+import { cn } from "../../lib/utils"
 
-export function Tabs({ defaultValue, children, className = "" }) {
-  const [active, setActive] = useState(defaultValue)
-  // Pass active and setActive as props to all children
-  const childrenWithProps = Children.map(children, (child) => {
-    if (!child) return child
-    // Only add props to our custom tab components
-    if (typeof child.type === "function" && [TabsList, TabsTrigger, TabsContent].includes(child.type)) {
-      return cloneElement(child, { active, setActive })
-    }
-    return child
-  })
-  return <div className={`space-y-4 ${className}`}>{childrenWithProps}</div>
+const TabsContext = createContext(null)
+
+/** Uncontrolled with `defaultValue`, or controlled with `value` + `onValueChange`. */
+export function Tabs({ defaultValue, value, onValueChange, children, className }) {
+  const [inner, setInner] = useState(defaultValue)
+  const id = useId()
+  const active = value ?? inner
+  const setActive = (next) => {
+    setInner(next)
+    onValueChange?.(next)
+  }
+  return (
+    <TabsContext.Provider value={{ active, setActive, id }}>
+      <div className={cn("space-y-4", className)}>{children}</div>
+    </TabsContext.Provider>
+  )
 }
 
-export function TabsList({ children, className = "", ...props }) {
-  return <div className={`flex border-b overflow-x-auto ${className}`} {...props}>{children}</div>
+export function TabsList({ children, className, ...props }) {
+  const onKeyDown = (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+    if (!step) return
+    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
+    const next = tabs[(tabs.indexOf(document.activeElement) + step + tabs.length) % tabs.length]
+    e.preventDefault()
+    next?.focus()
+    next?.click()
+  }
+  return (
+    <div role="tablist" onKeyDown={onKeyDown} className={cn("flex overflow-x-auto rounded-md border border-border bg-muted p-1 gap-1", className)} {...props}>
+      {children}
+    </div>
+  )
 }
 
-export function TabsTrigger({ value, active, setActive, children, className = "", ...props }) {
+export function TabsTrigger({ value, children, className, ...props }) {
+  const { active, setActive, id } = useContext(TabsContext)
+  const selected = active === value
   return (
     <button
-      className={`px-4 py-2 -mb-px border-b-2 whitespace-nowrap ${active === value ? "border-blue-600 text-blue-600" : "border-transparent text-gray-500"} focus:outline-none hover:text-blue-500 transition-colors ${className}`}
-      onClick={() => setActive(value)}
       type="button"
+      role="tab"
+      id={`${id}-tab-${value}`}
+      aria-selected={selected}
+      aria-controls={selected ? `${id}-panel-${value}` : undefined}
+      tabIndex={selected ? 0 : -1}
+      onClick={() => setActive(value)}
+      className={cn(
+        "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        selected ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+        className
+      )}
       {...props}
     >
       {children}
@@ -31,7 +60,12 @@ export function TabsTrigger({ value, active, setActive, children, className = ""
   )
 }
 
-export function TabsContent({ value, active, children, className = "", ...props }) {
+export function TabsContent({ value, children, className, ...props }) {
+  const { active, id } = useContext(TabsContext)
   if (active !== value) return null
-  return <div className={className} {...props}>{children}</div>
+  return (
+    <div role="tabpanel" id={`${id}-panel-${value}`} aria-labelledby={`${id}-tab-${value}`} className={className} {...props}>
+      {children}
+    </div>
+  )
 }

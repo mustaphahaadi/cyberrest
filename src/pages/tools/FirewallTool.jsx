@@ -1,237 +1,105 @@
-"use client"
-
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Download, Trash2 } from "lucide-react"
+import { CodeBlock, CopyButton, Empty, ErrorNote, Notice, Select, SeverityBadge, ToolHeader } from "@/components/tool-kit"
 import { Button } from "@/components/ui/button"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Switch } from "@/components/ui/switch"
-import { Label } from "@/components/ui/label"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import Badge from "@/components/ui/badge"
-import { ShieldAlert, Plus, Trash2, Info, Globe, Server, Wifi, AlertTriangle, Shield, Lock, CheckCircle } from "lucide-react"
-import { motion } from "framer-motion"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
+import { recordRun, usePref } from "@/lib/api"
+import { downloadFile } from "@/lib/format"
+import { exportRules, isBroad, validateRule } from "@/lib/security/firewall"
+
+const BLANK = { name: "", direction: "inbound", action: "allow", protocol: "tcp", port: "", source: "" }
+const INITIAL = { inbound: "block", outbound: "allow", rules: [{ id: "ssh", ...BLANK, name: "SSH from local network", port: "22", source: "192.168.0.0/16", enabled: true }] }
+const FILES = { nftables: "cyberrest.nft", iptables: "rules.v4", ufw: "ufw-rules.sh" }
 
 export default function FirewallTool() {
-  const [firewallEnabled, setFirewallEnabled] = useState(true)
-  const [advancedMode, setAdvancedMode] = useState(false)
-  const [newRule, setNewRule] = useState({
-    name: "",
-    direction: "inbound",
-    action: "block",
-    protocol: "tcp",
-    port: "",
-    source: "",
-  })
-
-  const [rules, setRules] = useState([
-    {
-      id: 1,
-      name: "Block Telnet",
-      direction: "inbound",
-      action: "block",
-      protocol: "tcp",
-      port: "23",
-      source: "Any",
-      enabled: true,
-    },
-    {
-      id: 2,
-      name: "Allow HTTPS",
-      direction: "inbound",
-      action: "allow",
-      protocol: "tcp",
-      port: "443",
-      source: "Any",
-      enabled: true,
-    },
-    {
-      id: 3,
-      name: "Block FTP",
-      direction: "inbound",
-      action: "block",
-      protocol: "tcp",
-      port: "21",
-      source: "Any",
-      enabled: true,
-    },
-    {
-      id: 4,
-      name: "Allow SSH",
-      direction: "inbound",
-      action: "allow",
-      protocol: "tcp",
-      port: "22",
-      source: "192.168.1.0/24",
-      enabled: true,
-    },
-  ])
-
-  const handleAddRule = () => {
-    if (newRule.name && newRule.port) {
-      setRules([
-        ...rules,
-        {
-          id: Date.now(),
-          ...newRule,
-          source: newRule.source || "Any",
-          enabled: true,
-        },
-      ])
-      setNewRule({
-        name: "",
-        direction: "inbound",
-        action: "block",
-        protocol: "tcp",
-        port: "",
-        source: "",
-      })
-    }
+  const [config, save, saveError] = usePref("firewall", INITIAL)
+  const [draft, setDraft] = useState(BLANK)
+  const [error, setError] = useState("")
+  const [format, setFormat] = useState("nftables")
+  if (!config) return <ErrorNote>{saveError}</ErrorNote>
+  const output = exportRules(format, config.rules, config)
+  const change = (id, next) => save({ ...config, rules: config.rules.map((r) => (r.id === id ? { ...r, ...next } : r)) })
+  const add = (e) => {
+    e.preventDefault()
+    const problem = validateRule(draft)
+    setError(problem || "")
+    if (problem) return
+    save({ ...config, rules: [...config.rules, { ...draft, name: draft.name.trim(), port: draft.protocol === "icmp" ? "" : draft.port, id: crypto.randomUUID(), enabled: true }] })
+    setDraft(BLANK)
   }
-
-  const handleDeleteRule = (id) => {
-    setRules(rules.filter((rule) => rule.id !== id))
-  }
-
-  const handleToggleRule = (id) => {
-    setRules(rules.map((rule) => (rule.id === id ? { ...rule, enabled: !rule.enabled } : rule)))
-  }
-
-  const getActionColor = (action) => {
-    return action === "allow" ? "bg-green-500" : "bg-red-500"
-  }
-
-  const firewallStats = [
-    {
-      title: "Active Rules",
-      value: "156",
-      icon: Shield,
-      color: "text-cyan-400",
-    },
-    {
-      title: "Blocked Attempts",
-      value: "2,847",
-      icon: Lock,
-      color: "text-green-400",
-    },
-    {
-      title: "Suspicious IPs",
-      value: "23",
-      icon: AlertTriangle,
-      color: "text-orange-400",
-    },
-    {
-      title: "Protected Services",
-      value: "12",
-      icon: CheckCircle,
-      color: "text-blue-400",
-    },
-  ]
-
+  const pick = (key, label, options) => (
+    <div className="space-y-2">
+      <Label htmlFor={`fw-${key}`}>{label}</Label>
+      <Select id={`fw-${key}`} value={draft[key]} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
+    </div>
+  )
   return (
-    <div className="p-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="flex items-center gap-3 mb-6">
-          <Shield className="h-6 w-6 text-cyan-400" />
-          <h1 className="text-2xl font-bold text-white">Firewall Management</h1>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          {firewallStats.map((stat) => (
-            <motion.div
-              key={stat.title}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="bg-slate-800/50 rounded-xl p-6"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <stat.icon className={`h-8 w-8 ${stat.color}`} />
-                <span className="text-sm font-medium text-slate-400">Last 24h</span>
+    <div className="space-y-6">
+      <ToolHeader title="Firewall Builder">Design Linux firewall rules and export them. CyberRest does not change any firewall itself: you apply the file on your own machine.</ToolHeader>
+      <ErrorNote>{saveError}</ErrorNote>
+      <Card>
+        <CardHeader><CardTitle className="text-lg">Rules</CardTitle><CardDescription>Checked from top to bottom. Replies and local traffic are always allowed.</CardDescription></CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[["inbound", "Other incoming traffic"], ["outbound", "Other outgoing traffic"]].map(([key, label]) => (
+              <div key={key} className="space-y-2">
+                <Label htmlFor={key}>{label}</Label>
+                <Select id={key} value={config[key]} onChange={(e) => save({ ...config, [key]: e.target.value })}><option value="block">Block</option><option value="allow">Allow</option></Select>
               </div>
-              <h3 className="text-2xl font-bold text-white mb-1">{stat.value}</h3>
-              <p className="text-slate-400">{stat.title}</p>
-            </motion.div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="bg-slate-800/50 rounded-xl p-6"
-          >
-            <h3 className="text-lg font-semibold text-white mb-4">Recent Activity</h3>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-slate-700/50 rounded-lg">
-                <div className="flex items-center gap-3">
-                  <AlertTriangle className="h-5 w-5 text-orange-400" />
-                  <div>
-                    <p className="text-white font-medium">Suspicious Connection Attempt</p>
-                    <p className="text-sm text-slate-400">IP: 192.168.1.100</p>
+            ))}
+          </div>
+          {config.rules.length === 0 ? <Empty>No rules yet.</Empty> : (
+            <ul className="divide-y divide-border rounded-md border border-border">
+              {config.rules.map((r) => (
+                <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                  <Switch checked={r.enabled} aria-label={`Enable ${r.name}`} onCheckedChange={(enabled) => change(r.id, { enabled })} />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-medium">{r.name}</div>
+                    <div className="text-xs text-muted-foreground">{r.direction}, {r.protocol.toUpperCase()} {r.port && `port ${r.port}`}, {r.direction === "inbound" ? "from" : "to"} {r.source || "anywhere"}</div>
+                    {isBroad(r) && <div className="text-xs text-warning">Open to the whole internet. Limit it to addresses you trust.</div>}
                   </div>
-                </div>
-                <span className="text-sm text-slate-400">2 minutes ago</span>
-              </div>
-              <div className="flex items-center justify-between p-4 bg-slate-700/50 rounded-lg">
-                <div className="flex items-center gap-3">
-                  <Lock className="h-5 w-5 text-green-400" />
-                  <div>
-                    <p className="text-white font-medium">Rule Update</p>
-                    <p className="text-sm text-slate-400">Added new blocking rule</p>
-                  </div>
-                </div>
-                <span className="text-sm text-slate-400">15 minutes ago</span>
-              </div>
+                  <SeverityBadge level={r.action === "allow" ? "pass" : "fail"}>{r.action}</SeverityBadge>
+                  <Button size="icon" variant="ghost" aria-label={`Delete ${r.name}`} onClick={() => save({ ...config, rules: config.rules.filter((x) => x.id !== r.id) })}><Trash2 className="h-4 w-4" /></Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader><CardTitle className="text-lg">Add a rule</CardTitle></CardHeader>
+        <CardContent>
+          <form onSubmit={add} className="space-y-4">
+            <ErrorNote>{error}</ErrorNote>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="space-y-2"><Label htmlFor="fw-name">Name</Label><Input id="fw-name" required maxLength={60} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></div>
+              {pick("direction", "Direction", [["inbound", "Incoming"], ["outbound", "Outgoing"]])}
+              {pick("action", "Action", [["allow", "Allow"], ["block", "Block"]])}
+              {pick("protocol", "Protocol", [["tcp", "TCP"], ["udp", "UDP"], ["icmp", "ICMP (ping)"]])}
+              <div className="space-y-2"><Label htmlFor="fw-port">Port or range</Label><Input id="fw-port" placeholder="443" disabled={draft.protocol === "icmp"} value={draft.port} onChange={(e) => setDraft({ ...draft, port: e.target.value })} /></div>
+              <div className="space-y-2"><Label htmlFor="fw-source">{draft.direction === "inbound" ? "From" : "To"} (empty for anywhere)</Label><Input id="fw-source" placeholder="192.168.1.0/24" value={draft.source} onChange={(e) => setDraft({ ...draft, source: e.target.value })} /></div>
             </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="bg-slate-800/50 rounded-xl p-6"
-          >
-            <h3 className="text-lg font-semibold text-white mb-4">Active Rules</h3>
-            <div className="space-y-4">
-              <div className="p-4 bg-slate-700/50 rounded-lg">
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-white font-medium">Block Suspicious IPs</h4>
-                  <span className="text-sm text-green-400">Active</span>
-                </div>
-                <p className="text-sm text-slate-400 mb-2">
-                  Automatically blocks IPs with suspicious activity patterns
-                </p>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-400">Type: Automatic</span>
-                  <span className="text-xs text-slate-400">•</span>
-                  <span className="text-xs text-slate-400">Priority: High</span>
-                </div>
-              </div>
-              <div className="p-4 bg-slate-700/50 rounded-lg">
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-white font-medium">Port 22 Protection</h4>
-                  <span className="text-sm text-green-400">Active</span>
-                </div>
-                <p className="text-sm text-slate-400 mb-2">
-                  Rate limiting and brute force protection for SSH access
-                </p>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-400">Type: Manual</span>
-                  <span className="text-xs text-slate-400">•</span>
-                  <span className="text-xs text-slate-400">Priority: Critical</span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </motion.div>
+            <Button type="submit">Add rule</Button>
+          </form>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+          <CardTitle className="text-lg">Export</CardTitle>
+          <div className="flex flex-wrap gap-2">
+            <Select aria-label="Format" className="h-9 w-36" value={format} onChange={(e) => setFormat(e.target.value)}>{Object.keys(FILES).map((f) => <option key={f}>{f}</option>)}</Select>
+            <CopyButton text={output} />
+            <Button size="sm" className="gap-1.5" onClick={() => { downloadFile(FILES[format], output); recordRun("firewall-tool", `Exported ${config.rules.length} firewall rules for ${format}`) }}><Download className="h-3.5 w-3.5" /> Download</Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Notice tone="warning">On a remote server, make sure a rule allows your own SSH connection before you apply this, or you will lock yourself out.</Notice>
+          <CodeBlock>{output}</CodeBlock>
+        </CardContent>
+      </Card>
     </div>
   )
 }

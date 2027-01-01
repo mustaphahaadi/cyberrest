@@ -1,0 +1,33 @@
+/** Help articles. Each describes what the product does today; update it with the feature. */
+export const DOCS = [
+  { group: "Getting started", articles: [
+    { id: "account-setup", title: "Set up your account", body: ["Sign up with your name, email and a password of at least 8 characters. The first person to sign up on a new server becomes its admin. Everyone after that starts as a viewer, unless an admin invited them with another role.", "Next, open Settings, then Security, and turn on two-factor sign-in."], to: "/dashboard/settings?tab=security", action: "Open security settings" },
+    { id: "dashboard-overview", title: "Read the dashboard", body: ["The checklist ticks itself off as you use the tools. Needs attention shows high and critical findings from the last 7 days.", "Admins see activity from the whole workspace. Everyone else sees only their own."], to: "/dashboard", action: "Open the dashboard" },
+    { id: "invite-team", title: "Invite people and choose roles", body: ["Admins can invite people from the Team page. The link works once, for 7 days, and only for the address you entered.", "Viewers can use all tools except port scans and API keys. Analysts can use everything. Admins also manage people, policies and billing."], to: "/dashboard/team", action: "Open Team" },
+  ] },
+  { group: "Passwords and sign-in", articles: [
+    { id: "breached-passwords", title: "Check whether a password has leaked", body: ["Data Breach Scanner turns your password into a fingerprint on your device and sends only the first 5 characters of it. The service returns every leaked fingerprint that starts the same way, and your browser looks for a match. The password itself is never sent.", "If it is found, change it everywhere you use it."], to: "/dashboard/tools/data-breach-scanner", action: "Check a password" },
+    { id: "authenticator", title: "Keep authenticator codes", body: ["Two-Factor Manager works like an authenticator app. Paste the key a website gives you and it shows the 6-digit code.", "Keys are encrypted with your vault passphrase before they are saved. Nobody can reset that passphrase, so keep each website's recovery codes somewhere else."], to: "/dashboard/tools/two-factor-manager", action: "Open Two-Factor Manager" },
+    { id: "lost-phone", title: "Sign in after losing your phone", body: ["Enter one of your recovery codes instead of the 6-digit code. Each works once.", "Then turn two-factor off and on again in Settings to connect your new phone."], to: "/login", action: "Sign in" },
+  ] },
+  { group: "Protecting data", articles: [
+    { id: "secure-notes", title: "Store private notes", body: ["Notes are encrypted in your browser and the server keeps only the encrypted copy. The vault locks when you leave the page.", "A forgotten passphrase cannot be recovered."], to: "/dashboard/tools/secure-notes", action: "Open Secure Notes" },
+    { id: "file-checks", title: "Check a download before opening it", body: ["Use File Integrity Checker to compare a file with the hash its publisher lists. Use Malware Scanner to look for disguised file types, macros and suspicious scripts.", "Malware Scanner looks for warning signs. It does not replace antivirus software, and a clean result does not prove a file is safe."], to: "/dashboard/tools/malware-scanner", action: "Scan a file" },
+    { id: "phishing", title: "Check a suspicious message", body: ["Paste the link or message into Phishing Detector. It is checked on your device and the link is never opened.", "When in doubt, contact the sender through an address or number you already know."], to: "/dashboard/tools/phishing-detector", action: "Check a message" },
+  ] },
+  { group: "Networks and software", articles: [
+    { id: "domain-check", title: "Check your domain", body: ["Network Scanner reads your domain's public records and reports missing email protection (SPF, DKIM and DMARC), DNSSEC and certificate rules.", "Scanning local ports needs the analyst role. On a hosted server, the operator also has to turn it on."], to: "/dashboard/tools/network-scanner", action: "Check a domain" },
+    { id: "vpn", title: "Set up a WireGuard VPN", body: ["VPN Manager creates the keys and configuration files in your browser. Copy the server file to your server and one device file to each device.", "The private keys are not saved, so download the files before you leave the page."], to: "/dashboard/tools/vpn-manager", action: "Create a VPN setup" },
+    { id: "firewall", title: "Build firewall rules", body: ["Firewall Builder writes rules for nftables, iptables or ufw. It does not change any computer by itself: you run the exported file on your server.", "Keep a second session open when you apply rules remotely, in case you lock yourself out."], to: "/dashboard/tools/firewall-tool", action: "Build rules" },
+    { id: "vulnerabilities", title: "Find vulnerable packages", body: ["Upload a lock file or requirements file to Vulnerability Assessment. The package names and versions are checked against the public OSV database.", "Upgrade to a fixed version where one is listed, then run the check again."], to: "/dashboard/tools/vulnerability-assessment", action: "Check packages" },
+  ] },
+  { group: "Alerts and automation", articles: [
+    { id: "webhooks", title: "Send alerts to Slack or Discord", body: ["Create an incoming webhook in Slack or Discord and paste its address into API Integrations. High and critical findings are sent there.", "Your own endpoint works too. Each request is signed, so you can check it came from CyberRest."], to: "/dashboard/tools/api-integrations", action: "Connect a webhook" },
+    { id: "api", title: "Use the API", body: ["Create a key under Settings, API keys. Send it as a Bearer token. The API can read activity and record findings from your own scripts."], to: "/api-reference", action: "Read the API reference" },
+  ] },
+  { group: "Common questions", articles: [
+    { id: "reset-password", title: "How do I reset my password?", body: ["Choose Forgot password on the sign-in page. If the server cannot send email, ask your admin to create a reset link in the admin console."], to: "/forgot-password", action: "Reset my password" },
+    { id: "change-plan", title: "How do I change or cancel a plan?", body: ["Admins can do both on the Billing & Plans page. A cancelled plan stays active until the end of the period you paid for."], to: "/dashboard/subscription", action: "Open billing" },
+    { id: "background-checks", title: "Are checks run in the background?", body: ["No. A check runs when you open or start it. Run breach and package checks about once a month."] },
+  ] },
+]

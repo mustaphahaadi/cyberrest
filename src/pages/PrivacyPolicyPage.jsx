@@ -1,9 +1,13 @@
+import Navbar from "../components/Navbar"
+import Footer from "../components/Footer"
 import React from 'react';
 import { Container } from '@/components/ui/container';
 
 export default function PrivacyPolicyPage() {
   return (
     <div className="min-h-screen bg-background">
+      <Navbar />
+      <main>
       <Container className="py-16">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl font-bold mb-8">Privacy Policy</h1>
@@ -77,6 +81,8 @@ export default function PrivacyPolicyPage() {
           </section>
         </div>
       </Container>
+      </main>
+      <Footer />
     </div>
   );
 } 

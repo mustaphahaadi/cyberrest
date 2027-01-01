@@ -1,97 +1,99 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthProvider } from "./contexts/AuthContext";
-import { useAuth } from "./contexts/AuthContext";
 import DashboardLayout from "./layouts/DashboardLayout";
 import ErrorBoundary from "./components/ErrorBoundary";
 
 // Public pages
 import HomePage from "./pages/HomePage";
-import Products from "./pages/Products";
-import Solutions from "./pages/Solutions";
-import Resources from "./pages/Resources";
-import BlogPost from "./pages/BlogPost";
-import Contact from "./pages/Contact";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import ForgotPassword from "./pages/ForgotPassword";
-import SupportPage from "./pages/SupportPage";
-import NotFound from "./pages/NotFound";
-import AboutPage from "./pages/AboutPage";
-import Blog from "./pages/Blog";
-import PricingPage from "./pages/PricingPage";
-import FeaturesPage from "./pages/FeaturesPage";
-import CareersPage from "./pages/CareersPage";
-import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
-import PoliciesPage from "./pages/PoliciesPage";
-import DocsPage from "./pages/DocsPage";
-import ApiReference from "./pages/ApiReference";
-import DeveloperPortal from "./pages/DeveloperPortal";
-import StatusPage from "./pages/StatusPage";
-import KnowledgeBase from "./pages/KnowledgeBase";
-import Changelog from "./pages/Changelog";
+const Products = lazy(() => import("./pages/Products"));
+const Solutions = lazy(() => import("./pages/Solutions"));
+const Resources = lazy(() => import("./pages/Resources"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Login = lazy(() => import("./pages/Login"));
+const Signup = lazy(() => import("./pages/Signup"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const SupportPage = lazy(() => import("./pages/SupportPage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const Blog = lazy(() => import("./pages/Blog"));
+const PricingPage = lazy(() => import("./pages/PricingPage"));
+const FeaturesPage = lazy(() => import("./pages/FeaturesPage"));
+const CareersPage = lazy(() => import("./pages/CareersPage"));
+const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
+const PoliciesPage = lazy(() => import("./pages/PoliciesPage"));
+const DocsPage = lazy(() => import("./pages/DocsPage"));
+const ApiReference = lazy(() => import("./pages/ApiReference"));
+const DeveloperPortal = lazy(() => import("./pages/DeveloperPortal"));
+const StatusPage = lazy(() => import("./pages/StatusPage"));
+const Changelog = lazy(() => import("./pages/Changelog"));
 
 // Dashboard pages
-import Dashboard from "./pages/Dashboard";
-import ProfilePage from "./pages/ProfilePage";
-import Analytics from "./pages/dashboard/Analytics";
-import Settings from "./pages/dashboard/Settings";
-import Subscription from "./pages/dashboard/Subscription";
-import Support from "./pages/dashboard/Support";
-import TeamManagement from "./pages/dashboard/TeamManagement";
-import Usage from "./pages/dashboard/Usage";
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const AdminPanel = lazy(() => import("./pages/dashboard/AdminPanel"));
+const Analytics = lazy(() => import("./pages/dashboard/Analytics"));
+const Settings = lazy(() => import("./pages/dashboard/Settings"));
+const Subscription = lazy(() => import("./pages/dashboard/Subscription"));
+const Support = lazy(() => import("./pages/dashboard/Support"));
+const TeamManagement = lazy(() => import("./pages/dashboard/TeamManagement"));
+const Usage = lazy(() => import("./pages/dashboard/Usage"));
 
 // Tool imports
-import ToolsPage from "./pages/tools/ToolsPage";
-import PasswordAnalyzer from "./pages/tools/PasswordAnalyzer";
-import PasswordGenerator from "./pages/tools/PasswordGenerator";
-import DataBreachScanner from "./pages/tools/DataBreachScanner";
-import PhishingDetector from "./pages/tools/PhishingDetector";
-import NetworkScanner from "./pages/tools/NetworkScanner";
-import EncryptionTool from "./pages/tools/EncryptionTool";
-import FileIntegrityChecker from "./pages/tools/FileIntegrityChecker";
-import VulnerabilityAssessment from "./pages/tools/VulnerabilityAssessment";
-import SecurityNews from "./pages/tools/SecurityNews";
-import TwoFactorManager from "./pages/tools/TwoFactorManager";
-import SecureNotes from "./pages/tools/SecureNotes";
-import VpnManager from "./pages/tools/VpnManager";
-import FirewallTool from "./pages/tools/FirewallTool";
-import MalwareScanner from "./pages/tools/MalwareScanner";
-import SecurityAudit from "./pages/tools/SecurityAudit";
-import ComplianceChecker from "./pages/tools/ComplianceChecker";
-import DarkWebMonitor from "./pages/tools/DarkWebMonitor";
-import DeviceSecurityScanner from "./pages/tools/DeviceSecurityScanner";
-import ApiIntegrations from "./pages/tools/ApiIntegrations";
-import SecurityTraining from "./pages/tools/SecurityTraining";
+const ToolsPage = lazy(() => import("./pages/tools/ToolsPage"));
+const PasswordAnalyzer = lazy(() => import("./pages/tools/PasswordAnalyzer"));
+const PasswordGenerator = lazy(() => import("./pages/tools/PasswordGenerator"));
+const DataBreachScanner = lazy(() => import("./pages/tools/DataBreachScanner"));
+const PhishingDetector = lazy(() => import("./pages/tools/PhishingDetector"));
+const NetworkScanner = lazy(() => import("./pages/tools/NetworkScanner"));
+const EncryptionTool = lazy(() => import("./pages/tools/EncryptionTool"));
+const FileIntegrityChecker = lazy(() => import("./pages/tools/FileIntegrityChecker"));
+const VulnerabilityAssessment = lazy(() => import("./pages/tools/VulnerabilityAssessment"));
+const SecurityNews = lazy(() => import("./pages/tools/SecurityNews"));
+const TwoFactorManager = lazy(() => import("./pages/tools/TwoFactorManager"));
+const SecureNotes = lazy(() => import("./pages/tools/SecureNotes"));
+const VpnManager = lazy(() => import("./pages/tools/VpnManager"));
+const FirewallTool = lazy(() => import("./pages/tools/FirewallTool"));
+const MalwareScanner = lazy(() => import("./pages/tools/MalwareScanner"));
+const SecurityAudit = lazy(() => import("./pages/tools/SecurityAudit"));
+const ComplianceChecker = lazy(() => import("./pages/tools/ComplianceChecker"));
+const DarkWebMonitor = lazy(() => import("./pages/tools/DarkWebMonitor"));
+const DeviceSecurityScanner = lazy(() => import("./pages/tools/DeviceSecurityScanner"));
+const ApiIntegrations = lazy(() => import("./pages/tools/ApiIntegrations"));
+const SecurityTraining = lazy(() => import("./pages/tools/SecurityTraining"));
 
-// Protected Route component
-function ProtectedRoute({ children }) {
-  const { user, loading } = useAuth();
-  
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-  
-  if (!user) {
-    return <Navigate to="/login" />;
-  }
-  
-  return children;
+function PageLoader() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-label="Loading page">
+      <div className="animate-spin rounded-full h-10 w-10 border-2 border-border border-t-primary" />
+    </div>
+  );
 }
 
-// Dashboard wrapper component
+// Reset scroll position on navigation (but leave in-page #anchors alone)
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname, hash]);
+  return null;
+}
+
+// DashboardLayout handles the auth check and redirect itself.
+// The inner Suspense keeps the sidebar/header mounted while a page chunk loads.
 function DashboardWrapper({ children }) {
   return (
-    <ProtectedRoute>
-      <DashboardLayout>
-        {children}
-      </DashboardLayout>
-    </ProtectedRoute>
+    <DashboardLayout>
+      <Suspense fallback={<PageLoader />}>{children}</Suspense>
+    </DashboardLayout>
   );
+}
+
+// Legacy /tools/:toolId links -> real tool routes
+function LegacyToolRedirect() {
+  const { toolId } = useParams();
+  return <Navigate to={`/dashboard/tools/${toolId}`} replace />;
 }
 
 function App() {
@@ -100,6 +102,8 @@ function App() {
       <Router>
         <AuthProvider>
           <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
+            <ScrollToTop />
+            <Suspense fallback={<div className="min-h-screen bg-background"><PageLoader /></div>}>
             <Routes>
             {/* Public Routes */}
             <Route path="/" element={<HomePage />} />
@@ -120,15 +124,17 @@ function App() {
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/policies" element={<PoliciesPage />} />
             <Route path="/docs" element={<DocsPage />} />
+            <Route path="/docs/:id" element={<DocsPage />} />
             <Route path="/api-reference" element={<ApiReference />} />
             <Route path="/developer" element={<DeveloperPortal />} />
             <Route path="/status" element={<StatusPage />} />
-            <Route path="/knowledge-base" element={<KnowledgeBase />} />
+            <Route path="/knowledge-base" element={<Navigate to="/docs" replace />} />
             <Route path="/changelog" element={<Changelog />} />
             
             {/* Protected Dashboard Routes */}
             <Route path="/dashboard" element={<DashboardWrapper><Dashboard /></DashboardWrapper>} />
-            <Route path="/profile" element={<DashboardWrapper><ProfilePage /></DashboardWrapper>} />
+            <Route path="/dashboard/admin" element={<DashboardWrapper><AdminPanel /></DashboardWrapper>} />
+            <Route path="/profile" element={<Navigate to="/dashboard/settings" replace />} />
             <Route path="/dashboard/analytics" element={<DashboardWrapper><Analytics /></DashboardWrapper>} />
             <Route path="/dashboard/settings" element={<DashboardWrapper><Settings /></DashboardWrapper>} />
             <Route path="/dashboard/subscription" element={<DashboardWrapper><Subscription /></DashboardWrapper>} />
@@ -159,9 +165,24 @@ function App() {
             <Route path="/dashboard/tools/api-integrations" element={<DashboardWrapper><ApiIntegrations /></DashboardWrapper>} />
             <Route path="/dashboard/tools/security-training" element={<DashboardWrapper><SecurityTraining /></DashboardWrapper>} />
             
+            {/* Redirects for legacy / aliased URLs still linked around the app */}
+            <Route path="/register" element={<Navigate to="/signup" replace />} />
+            <Route path="/terms" element={<Navigate to="/policies" replace />} />
+            <Route path="/tools" element={<Navigate to="/dashboard/tools" replace />} />
+            <Route path="/tools/:toolId" element={<LegacyToolRedirect />} />
+            <Route path="/dashboard/api-integrations" element={<Navigate to="/dashboard/tools/api-integrations" replace />} />
+            <Route path="/api" element={<Navigate to="/api-reference" replace />} />
+            <Route path="/docs/api/*" element={<Navigate to="/api-reference" replace />} />
+            <Route path="/documentation/api/*" element={<Navigate to="/api-reference" replace />} />
+            <Route path="/docs/*" element={<Navigate to="/docs" replace />} />
+            <Route path="/documentation/*" element={<Navigate to="/docs" replace />} />
+            <Route path="/changelog/*" element={<Navigate to="/changelog" replace />} />
+            <Route path="/community" element={<Navigate to="/support" replace />} />
+
             {/* Catch all route */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+            </Suspense>
         </ThemeProvider>
       </AuthProvider>
     </Router>

@@ -1,5 +1,8 @@
 "use client";
 
+import Navbar from "../components/Navbar"
+import Footer from "../components/Footer"
+import { Link } from "react-router-dom"
 import { useState } from "react";
 import { Check, HelpCircle, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -49,7 +52,7 @@ const PricingPage = () => {
         "Limited Reporting",
         "No Compliance Tools",
       ],
-      cta: "Start Free Trial",
+      cta: "Create Free Account",
       popular: false,
     },
     {
@@ -69,7 +72,7 @@ const PricingPage = () => {
         "5 User Licenses",
       ],
       limitations: ["Limited API Calls", "No Custom Reporting"],
-      cta: "Start Free Trial",
+      cta: "Create Free Account",
       popular: true,
     },
     {
@@ -88,10 +91,9 @@ const PricingPage = () => {
         "Custom Reporting",
         "Phone & Email Support",
         "15 User Licenses",
-        "SSO Integration",
       ],
       limitations: [],
-      cta: "Start Free Trial",
+      cta: "Create Free Account",
       popular: false,
     },
   ];
@@ -123,7 +125,10 @@ const PricingPage = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 py-12">
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <main>
+    <div className="shell py-16">
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold mb-4">Simple, Transparent Pricing</h1>
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -161,9 +166,9 @@ const PricingPage = () => {
               {billingCycle === "yearly" && (
                 <Badge
                   variant="outline"
-                  className="ml-2 bg-green-50 text-green-700 border-green-200"
+                  className="ml-2 bg-success/10 text-success border-success/40"
                 >
-                  Save 20%
+                  Save 17%
                 </Badge>
               )}
             </div>
@@ -172,12 +177,12 @@ const PricingPage = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-        {pricingPlans.map((plan, index) => (
+        {pricingPlans.map((plan) => (
           <Card
             key={plan.name}
             className={`flex flex-col ${
               plan.popular ? "border-primary shadow-lg relative" : ""
-            } dark:border-gray-700`}
+            }`}
           >
             {plan.popular && (
               <div className="bg-primary text-primary-foreground text-center py-1 text-sm font-medium">
@@ -198,7 +203,7 @@ const PricingPage = () => {
                   /{billingCycle === "monthly" ? "month" : "year"}
                 </span>
                 {billingCycle === "yearly" && (
-                  <div className="text-sm text-green-600 mt-1">
+                  <div className="text-sm text-success mt-1">
                     Save {calculateSavings(plan.monthlyPrice, plan.yearlyPrice)}
                     % with annual billing
                   </div>
@@ -211,7 +216,7 @@ const PricingPage = () => {
                 <ul className="space-y-2">
                   {plan.features.map((feature, featureIndex) => (
                     <li key={featureIndex} className="flex items-start">
-                      <Check className="h-5 w-5 text-green-500 mr-2 shrink-0" />
+                      <Check className="h-5 w-5 text-success mr-2 shrink-0" />
                       <span className="text-sm">{feature}</span>
                     </li>
                   ))}
@@ -235,8 +240,8 @@ const PricingPage = () => {
               </div>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" size="lg">
-                {plan.cta}
+              <Button asChild className="w-full" size="lg">
+                <Link to="/signup">{plan.cta}</Link>
               </Button>
             </CardFooter>
           </Card>
@@ -260,7 +265,7 @@ const PricingPage = () => {
 
       {showEnterprise && (
         <div className="mb-12">
-          <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border-blue-200 dark:border-blue-800">
+          <Card className="bg-primary/5 border-border">
             <CardHeader>
               <CardTitle className="text-2xl">{enterprisePlan.name}</CardTitle>
               <CardDescription className="text-base">
@@ -278,7 +283,7 @@ const PricingPage = () => {
                 <ul className="space-y-2">
                   {enterprisePlan.features.map((feature, featureIndex) => (
                     <li key={featureIndex} className="flex items-start">
-                      <Check className="h-5 w-5 text-green-500 mr-2 shrink-0" />
+                      <Check className="h-5 w-5 text-success mr-2 shrink-0" />
                       <span className="text-sm">{feature}</span>
                     </li>
                   ))}
@@ -286,15 +291,15 @@ const PricingPage = () => {
               </div>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" size="lg" variant="default">
-                {enterprisePlan.cta}
+              <Button asChild className="w-full" size="lg" variant="default">
+                <Link to="/contact?subject=Enterprise%20plan">{enterprisePlan.cta}</Link>
               </Button>
             </CardFooter>
           </Card>
         </div>
       )}
 
-      <div className="bg-muted rounded-lg p-8 mb-12 dark:bg-gray-800/50">
+      <div className="bg-muted rounded-lg p-8 mb-12">
         <div className="text-center mb-8">
           <h2 className="text-2xl font-bold mb-2">Compare Plans</h2>
           <p className="text-muted-foreground">
@@ -447,7 +452,7 @@ const PricingPage = () => {
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                   </tr>
                 </tbody>
@@ -480,57 +485,57 @@ const PricingPage = () => {
                   <tr className="border-b">
                     <td className="py-4 px-4">Password Analyzer</td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                   </tr>
                   <tr className="border-b">
                     <td className="py-4 px-4">Phishing Detection</td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                   </tr>
                   <tr className="border-b">
                     <td className="py-4 px-4">Device Security Scanner</td>
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                   </tr>
                   <tr className="border-b">
                     <td className="py-4 px-4">Vulnerability Assessment</td>
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                   </tr>
                   <tr className="border-b">
@@ -538,10 +543,10 @@ const PricingPage = () => {
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                   </tr>
                   <tr className="border-b">
@@ -550,7 +555,7 @@ const PricingPage = () => {
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                   </tr>
                 </tbody>
@@ -583,29 +588,29 @@ const PricingPage = () => {
                   <tr className="border-b">
                     <td className="py-4 px-4">Email Support</td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                   </tr>
                   <tr className="border-b">
                     <td className="py-4 px-4">Priority Support</td>
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                   </tr>
                   <tr className="border-b">
@@ -613,10 +618,10 @@ const PricingPage = () => {
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                   </tr>
                   <tr className="border-b">
@@ -625,7 +630,7 @@ const PricingPage = () => {
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                   </tr>
                   <tr className="border-b">
@@ -641,7 +646,7 @@ const PricingPage = () => {
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">—</td>
                     <td className="text-center py-4 px-4">
-                      <Check className="h-5 w-5 text-green-500 mx-auto" />
+                      <Check className="h-5 w-5 text-success mx-auto" />
                     </td>
                   </tr>
                 </tbody>
@@ -658,19 +663,15 @@ const PricingPage = () => {
               Ready to secure your organization?
             </h2>
             <p className="mb-0">
-              Start your 14-day free trial. No credit card required.
+              Create a free account. No credit card required.
             </p>
           </div>
           <div className="flex flex-wrap gap-4">
-            <Button variant="secondary" size="lg">
+            <Button variant="secondary" size="lg" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
               Compare Plans
             </Button>
-            <Button
-              variant="default"
-              size="lg"
-              className="bg-white text-primary hover:bg-gray-100"
-            >
-              Start Free Trial
+            <Button asChild variant="default" size="lg" className="bg-background text-primary hover:bg-background/90">
+              <Link to="/signup">Create Free Account</Link>
             </Button>
           </div>
         </div>
@@ -681,17 +682,15 @@ const PricingPage = () => {
           Frequently Asked Questions
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card className="dark:border-gray-700">
+          <Card className="">
             <CardHeader>
               <CardTitle className="text-lg">
-                What happens after my free trial?
+                What do I need to get started?
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-muted-foreground dark:text-gray-300">
-                After your 14-day free trial ends, your account will
-                automatically switch to the Free plan unless you choose to
-                upgrade to Premium or Business.
+              <p className="text-muted-foreground">
+                Only an email address. New accounts start on the Free plan, and an admin can upgrade from the billing page.
               </p>
             </CardContent>
           </Card>
@@ -706,8 +705,7 @@ const PricingPage = () => {
           <div className="space-y-2">
             <h3 className="text-lg font-medium">Is there a free trial?</h3>
             <p className="text-muted-foreground">
-              Yes, we offer a 14-day free trial on all plans. No credit card
-              required.
+              There is no timed trial. The Free plan has no end date and needs no credit card.
             </p>
           </div>
           <div className="space-y-2">
@@ -747,6 +745,9 @@ const PricingPage = () => {
           </div>
         </div>
       </div>
+    </div>
+      </main>
+      <Footer />
     </div>
   );
 };

@@ -1,3 +1,5 @@
+import Navbar from "../components/Navbar"
+import Footer from "../components/Footer"
 import React from 'react';
 import { Container } from '../components/ui/container';
 
@@ -23,6 +25,8 @@ export default function PoliciesPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <Navbar />
+      <main>
       <Container className="py-16">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl font-bold mb-8">Company Policies</h1>
@@ -66,6 +70,8 @@ export default function PoliciesPage() {
           </section>
         </div>
       </Container>
+      </main>
+      <Footer />
     </div>
   );
 } 

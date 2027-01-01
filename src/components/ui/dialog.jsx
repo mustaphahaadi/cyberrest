@@ -1,46 +1,29 @@
-import { useState } from "react"
+import * as DialogPrimitive from "@radix-ui/react-dialog"
+import { X } from "lucide-react"
+import { cn } from "../../lib/utils"
 
-function Dialog({ open, onClose, children, className = "" }) {
-  if (!open) return null
+export const Dialog = DialogPrimitive.Root
+
+export function DialogContent({ children, className, ...props }) {
   return (
-    <div className={`fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 ${className}`} onClick={onClose}>
-      <div className="bg-white rounded shadow-lg p-6" onClick={e => e.stopPropagation()}>
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60" />
+      <DialogPrimitive.Content
+        className={cn(
+          "fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-md border border-border bg-card p-6 text-card-foreground shadow-lg focus:outline-none",
+          className
+        )}
+        {...props}
+      >
         {children}
-      </div>
-    </div>
+        <DialogPrimitive.Close aria-label="Close" className="absolute right-4 top-4 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <X className="h-4 w-4" />
+        </DialogPrimitive.Close>
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
   )
 }
-
-function DialogContent({ children, className = "" }) {
-  return <div className={`bg-white rounded shadow-lg p-6 ${className}`}>{children}</div>;
-}
-
-function DialogDescription({ children, className = "" }) {
-  return <p className={`text-gray-600 text-sm ${className}`}>{children}</p>;
-}
-
-function DialogFooter({ children, className = "" }) {
-  return <div className={`flex justify-end gap-2 mt-4 ${className}`}>{children}</div>;
-}
-
-function DialogHeader({ children, className = "" }) {
-  return <div className={`mb-4 ${className}`}>{children}</div>;
-}
-
-function DialogTitle({ children, className = "" }) {
-  return <h2 className={`text-lg font-semibold ${className}`}>{children}</h2>;
-}
-
-function DialogTrigger({ children, onClick, className = "" }) {
-  return (
-    <button 
-      onClick={onClick}
-      className={`inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${className}`}
-    >
-      {children}
-    </button>
-  );
-}
-
-export default Dialog;
-export { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger };
+export const DialogHeader = ({ className, ...props }) => <div className={cn("mb-4 space-y-1.5 pr-6", className)} {...props} />
+export const DialogFooter = ({ className, ...props }) => <div className={cn("mt-5 flex justify-end gap-2", className)} {...props} />
+export const DialogTitle = ({ className, ...props }) => <DialogPrimitive.Title className={cn("font-display text-lg font-semibold", className)} {...props} />
+export const DialogDescription = ({ className, ...props }) => <DialogPrimitive.Description className={cn("text-sm text-muted-foreground", className)} {...props} />

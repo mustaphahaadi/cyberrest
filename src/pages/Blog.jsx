@@ -1,131 +1,56 @@
-import { motion } from "framer-motion"
-import Navbar from "../components/Navbar"
+import { useState } from "react"
+import { Link } from "react-router-dom"
+import { Calendar, Clock, Search, User } from "lucide-react"
 import Footer from "../components/Footer"
-import { Calendar, Clock, User, Search } from "lucide-react"
+import Navbar from "../components/Navbar"
+import { Empty } from "../components/tool-kit"
+import { Badge } from "../components/ui/badge"
+import { Button } from "../components/ui/button"
+import { Input } from "../components/ui/input"
+import { BLOG_POSTS } from "../data/posts"
 
-const Blog = () => {
-  const posts = [
-    {
-      id: 1,
-      title: "Understanding Modern Cybersecurity Threats",
-      excerpt: "Learn about the latest cybersecurity threats and how to protect your organization from them.",
-      author: "Alex Johnson",
-      date: "March 15, 2024",
-      readTime: "8 min read",
-      category: "Security",
-      image: "/blog/cybersecurity-threats.jpg"
-    },
-    {
-      id: 2,
-      title: "Best Practices for Network Security",
-      excerpt: "Essential network security practices that every organization should implement.",
-      author: "Sarah Chen",
-      date: "March 10, 2024",
-      readTime: "6 min read",
-      category: "Networking",
-      image: "/blog/network-security.jpg"
-    },
-    {
-      id: 3,
-      title: "The Future of AI in Cybersecurity",
-      excerpt: "How artificial intelligence is transforming the landscape of cybersecurity.",
-      author: "Michael Brown",
-      date: "March 5, 2024",
-      readTime: "10 min read",
-      category: "AI",
-      image: "/blog/ai-security.jpg"
-    }
-  ]
+const POSTS = Object.entries(BLOG_POSTS).map(([slug, post]) => ({ slug, ...post })).sort((a, b) => b.date.localeCompare(a.date))
+const CATEGORIES = ["All", ...new Set(POSTS.map((p) => p.category))]
 
-  const categories = ["All", "Security", "Networking", "AI", "Cloud", "Compliance"]
-
+export default function Blog() {
+  const [query, setQuery] = useState("")
+  const [category, setCategory] = useState("All")
+  const q = query.trim().toLowerCase()
+  const shown = POSTS.filter((p) => (category === "All" || p.category === category) && (!q || `${p.title} ${p.sections.map((s) => s.heading + " " + s.body).join(" ")}`.toLowerCase().includes(q)))
   return (
-    <div className="min-h-screen bg-slate-900">
+    <div className="min-h-screen bg-background">
       <Navbar />
-
-      <main className="py-16">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="max-w-6xl mx-auto"
-          >
-            <div className="text-center mb-12">
-              <h1 className="text-4xl font-bold text-white mb-4">CyberRest Blog</h1>
-              <p className="text-slate-400 max-w-2xl mx-auto">
-                Stay informed about the latest trends, threats, and best practices in cybersecurity.
-              </p>
-            </div>
-
-            <div className="flex flex-col md:flex-row gap-8 mb-12">
-              <div className="flex-1">
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="Search articles..."
-                    className="w-full px-4 py-2 pl-10 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                  />
-                  <Search className="absolute left-3 top-2.5 h-5 w-5 text-slate-400" />
-                </div>
+      <main className="shell [--shell:72rem] space-y-8 py-16">
+        <div className="space-y-3">
+          <h1 className="font-display text-4xl font-bold">CyberRest Blog</h1>
+          <p className="text-muted-foreground">Practical advice on staying secure.</p>
+        </div>
+        <div className="flex flex-col gap-4 md:flex-row">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input type="search" aria-label="Search articles" placeholder="Search articles" className="pl-9" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((c) => <Button key={c} size="sm" className="rounded-full" aria-pressed={c === category} variant={c === category ? "default" : "outline"} onClick={() => setCategory(c)}>{c}</Button>)}
+          </div>
+        </div>
+        {shown.length === 0 && <Empty>No articles match.</Empty>}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {shown.map((post) => (
+            <Link key={post.slug} to={`/blog/${post.slug}`} className="flex flex-col rounded-md border border-border bg-card p-6 transition-colors hover:border-primary/50">
+              <Badge variant="outline" className="mb-4 w-fit">{post.category}</Badge>
+              <h2 className="mb-2 font-display text-lg font-semibold">{post.title}</h2>
+              <p className="mb-4 line-clamp-3 flex-1 text-sm text-muted-foreground">{post.sections[0].body}</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1.5"><User className="h-3.5 w-3.5" />{post.author}</span>
+                <span className="flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" />{new Date(`${post.date}T12:00:00`).toLocaleDateString()}</span>
+                <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" />{post.readTime} min</span>
               </div>
-              <div className="flex gap-2 overflow-x-auto pb-2">
-                {categories.map((category) => (
-                  <button
-                    key={category}
-                    className="px-4 py-2 rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap"
-                  >
-                    {category}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {posts.map((post, index) => (
-                <motion.article
-                  key={post.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="bg-slate-800 rounded-lg overflow-hidden"
-                >
-                  <img
-                    src={post.image}
-                    alt={post.title}
-                    className="w-full h-48 object-cover"
-                  />
-                  <div className="p-6">
-                    <span className="inline-block py-1 px-3 rounded-full bg-cyan-500/10 text-cyan-400 text-sm font-medium mb-4">
-                      {post.category}
-                    </span>
-                    <h2 className="text-xl font-bold text-white mb-2">{post.title}</h2>
-                    <p className="text-slate-400 mb-4">{post.excerpt}</p>
-                    <div className="flex items-center gap-4 text-sm text-slate-400">
-                      <div className="flex items-center gap-2">
-                        <User className="h-4 w-4" />
-                        <span>{post.author}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4" />
-                        <span>{post.date}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Clock className="h-4 w-4" />
-                        <span>{post.readTime}</span>
-                      </div>
-                    </div>
-                  </div>
-                </motion.article>
-              ))}
-            </div>
-          </motion.div>
+            </Link>
+          ))}
         </div>
       </main>
-
       <Footer />
     </div>
   )
 }
-
-export default Blog 

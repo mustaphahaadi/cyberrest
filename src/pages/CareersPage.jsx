@@ -1,3 +1,6 @@
+import Navbar from "../components/Navbar"
+import Footer from "../components/Footer"
+import { Link } from "react-router-dom"
 import React from 'react';
 import { Container } from '../components/ui/container';
 import { Button } from '../components/ui/button';
@@ -51,6 +54,8 @@ export default function CareersPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <Navbar />
+      <main>
       {/* Hero Section */}
       <section className="py-20 bg-primary/5">
         <Container>
@@ -135,7 +140,7 @@ export default function CareersPage() {
                   <span>{job.type}</span>
                 </div>
                 <p className="text-muted-foreground mb-4">{job.description}</p>
-                <Button variant="outline">Apply Now</Button>
+                <Button asChild variant="outline"><Link to={`/contact?subject=${encodeURIComponent(`Application: ${job.title}`)}`}>Apply Now</Link></Button>
               </div>
             ))}
           </div>
@@ -148,12 +153,14 @@ export default function CareersPage() {
           <div className="bg-primary text-primary-foreground rounded-lg p-8 text-center">
             <h2 className="text-3xl font-bold mb-4">Don't See the Right Role?</h2>
             <p className="text-lg mb-6">We're always looking for talented individuals. Send us your resume!</p>
-            <Button variant="secondary" size="lg">
-              Send Resume
+            <Button asChild variant="secondary" size="lg">
+              <Link to="/contact?subject=General%20application">Get in Touch</Link>
             </Button>
           </div>
         </Container>
       </section>
+      </main>
+      <Footer />
     </div>
   );
 } 

@@ -1,65 +1,171 @@
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import { Shield, Menu, X, LogOut } from "lucide-react"
 import { useAuth } from "../contexts/AuthContext"
 import { Button } from "./ui/button"
+import { ModeToggle } from "./ModeToggle"
+import { cn } from "../lib/utils"
+
+const NAV_LINKS = [
+  { name: "Products", to: "/products" },
+  { name: "Solutions", to: "/solutions" },
+  { name: "Features", to: "/features" },
+  { name: "Pricing", to: "/pricing" },
+  { name: "Resources", to: "/resources" },
+  { name: "Docs", to: "/docs" },
+]
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const { user, logout } = useAuth()
+  const location = useLocation()
 
   const closeMenu = () => setIsMenuOpen(false)
+  const isActive = (to) => location.pathname === to
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-slate-900/80 backdrop-blur-lg border-b border-slate-800">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2" onClick={closeMenu}>
-            <Shield className="h-6 w-6 text-cyan-500" />
-            <span className="text-xl font-bold text-white">CyberRest</span>
+    <header className="sticky top-0 z-50 border-b border-border/80 bg-background/90 backdrop-blur-md">
+      <div className="shell">
+        <div className="flex h-16 items-center justify-between gap-4">
+          {/* Brand Crest */}
+          <Link to="/" className="flex items-center gap-2.5 shrink-0" onClick={closeMenu}>
+            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-primary/40 bg-primary/15 text-primary">
+              <Shield className="h-4.5 w-4.5" />
+            </div>
+            <span className="font-display text-lg font-bold tracking-tight text-foreground">
+              CyberRest
+            </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            <div className="flex items-center space-x-6">
-              <Link to="/products" className="text-slate-300 hover:text-white">
-                Products
+          {/* Centered Desktop Links */}
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                className={cn(
+                  "relative px-3 py-2 text-sm font-medium transition-colors",
+                  isActive(link.to)
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {link.name}
+                {isActive(link.to) && (
+                  <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-primary" />
+                )}
               </Link>
-              <Link to="/solutions" className="text-slate-300 hover:text-white">
-                Solutions
-              </Link>
-              <Link to="/resources" className="text-slate-300 hover:text-white">
-                Resources
-              </Link>
-            </div>
+            ))}
+          </nav>
 
-            <div className="flex items-center space-x-4">
+          {/* Right Actions */}
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+            <ModeToggle />
+            {user ? (
+              <>
+                <Link
+                  to="/dashboard"
+                  className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  Dashboard
+                </Link>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Sign out"
+                  onClick={logout}
+                  className="h-9 w-9"
+                >
+                  <LogOut className="h-4 w-4" />
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Log in
+                </Link>
+                <Link
+                  to="/signup"
+                  className="inline-flex h-9 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
+          </div>
+
+          {/* Mobile Controls */}
+          <div className="flex items-center gap-1 lg:hidden">
+            <ModeToggle />
+            <button
+              type="button"
+              aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={isMenuOpen}
+              className="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+            >
+              {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Drawer */}
+        {isMenuOpen && (
+          <div className="border-t border-border py-3 lg:hidden">
+            <div className="space-y-1">
+              {NAV_LINKS.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onClick={closeMenu}
+                  className={cn(
+                    "block rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                    isActive(link.to)
+                      ? "bg-accent text-foreground"
+                      : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                  )}
+                >
+                  {link.name}
+                </Link>
+              ))}
+            </div>
+            <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
               {user ? (
-                <div className="flex items-center space-x-4">
-                  <Link to="/dashboard" className="text-slate-300 hover:text-white">
-                    Dashboard
+                <>
+                  <Link
+                    to="/dashboard"
+                    onClick={closeMenu}
+                    className="w-full rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
+                  >
+                    Open Dashboard
                   </Link>
-                  <div className="flex items-center space-x-2">
-                    <span className="text-sm text-slate-300">{user.name}</span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label="Sign out"
-                      onClick={logout}
-                    >
-                      <LogOut className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      closeMenu()
+                      logout()
+                    }}
+                    className="w-full rounded-full"
+                  >
+                    Sign Out
+                  </Button>
+                </>
               ) : (
                 <>
-                  <Link to="/login" className="text-slate-300 hover:text-white">
+                  <Link
+                    to="/login"
+                    onClick={closeMenu}
+                    className="w-full rounded-full border border-border px-4 py-2.5 text-center text-sm font-medium text-foreground"
+                  >
                     Log in
                   </Link>
                   <Link
                     to="/signup"
-                    className="bg-cyan-500 text-white px-4 py-2 rounded-md hover:bg-cyan-600"
+                    onClick={closeMenu}
+                    className="w-full rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
                   >
                     Get Started
                   </Link>
@@ -67,90 +173,9 @@ const Navbar = () => {
               )}
             </div>
           </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={isMenuOpen}
-            className="md:hidden p-2 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-          >
-            {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
-        </div>
-
-        {/* Mobile Menu */}
-        {isMenuOpen && (
-          <div className="md:hidden">
-            <div className="px-2 pt-2 pb-3 space-y-1">
-              <Link
-                to="/products"
-                onClick={closeMenu}
-                className="block px-3 py-2 rounded-md text-base font-medium text-white hover:bg-slate-800"
-              >
-                Products
-              </Link>
-              <Link
-                to="/solutions"
-                onClick={closeMenu}
-                className="block px-3 py-2 rounded-md text-base font-medium text-white hover:bg-slate-800"
-              >
-                Solutions
-              </Link>
-              <Link
-                to="/resources"
-                onClick={closeMenu}
-                className="block px-3 py-2 rounded-md text-base font-medium text-white hover:bg-slate-800"
-              >
-                Resources
-              </Link>
-              <div className="pt-4 pb-3 border-t border-slate-800">
-                <div className="flex items-center px-5 space-x-4">
-                  {user ? (
-                    <>
-                      <Link
-                        to="/dashboard"
-                        onClick={closeMenu}
-                        className="block w-full px-3 py-2 text-center text-white hover:bg-slate-800 rounded-md"
-                      >
-                        Dashboard
-                      </Link>
-                      <Button
-                        onClick={() => {
-                          closeMenu()
-                          logout()
-                        }}
-                        className="w-full bg-red-500 hover:bg-red-600"
-                      >
-                        Sign Out
-                      </Button>
-                    </>
-                  ) : (
-                    <>
-                      <Link
-                        to="/login"
-                        onClick={closeMenu}
-                        className="block w-full px-3 py-2 text-center text-white hover:bg-slate-800 rounded-md"
-                      >
-                        Log in
-                      </Link>
-                      <Link
-                        to="/signup"
-                        onClick={closeMenu}
-                        className="block w-full px-3 py-2 text-center bg-cyan-500 text-white hover:bg-cyan-600 rounded-md"
-                      >
-                        Get Started
-                      </Link>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
         )}
       </div>
-    </nav>
+    </header>
   )
 }
 

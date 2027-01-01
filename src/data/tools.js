@@ -24,7 +24,7 @@ export const SECURITY_TOOLS = [
   {
     id: "password-analyzer",
     title: "Password Analyzer",
-    description: "Check password strength and get recommendations",
+    description: "Check password strength and get advice",
     category: "Identity",
     icon: Lock,
     path: "/dashboard/tools/password-analyzer",
@@ -32,7 +32,7 @@ export const SECURITY_TOOLS = [
   {
     id: "password-generator",
     title: "Password Generator",
-    description: "Generate cryptographically secure passwords",
+    description: "Create strong random passwords",
     category: "Identity",
     icon: Key,
     path: "/dashboard/tools/password-generator",
@@ -40,7 +40,7 @@ export const SECURITY_TOOLS = [
   {
     id: "two-factor-manager",
     title: "Two-Factor Manager",
-    description: "Manage 2FA for your accounts",
+    description: "Authenticator codes in an encrypted vault",
     category: "Identity",
     icon: Smartphone,
     path: "/dashboard/tools/two-factor-manager",
@@ -48,7 +48,7 @@ export const SECURITY_TOOLS = [
   {
     id: "data-breach-scanner",
     title: "Data Breach Scanner",
-    description: "Check if your data has been compromised",
+    description: "See if passwords or services have leaked",
     category: "Monitoring",
     icon: Search,
     path: "/dashboard/tools/data-breach-scanner",
@@ -56,7 +56,7 @@ export const SECURITY_TOOLS = [
   {
     id: "dark-web-monitor",
     title: "Dark Web Monitor",
-    description: "Monitor dark web exposures for your organization",
+    description: "Watch services for new data breaches",
     category: "Monitoring",
     icon: EyeOff,
     path: "/dashboard/tools/dark-web-monitor",
@@ -64,7 +64,7 @@ export const SECURITY_TOOLS = [
   {
     id: "phishing-detector",
     title: "Phishing Detector",
-    description: "Analyze URLs for potential phishing attempts",
+    description: "Check suspicious links and messages",
     category: "Threat Defense",
     icon: AlertTriangle,
     path: "/dashboard/tools/phishing-detector",
@@ -72,7 +72,7 @@ export const SECURITY_TOOLS = [
   {
     id: "malware-scanner",
     title: "Malware Scanner",
-    description: "Scan for malware and suspicious files",
+    description: "Look inside files for signs of malware",
     category: "Threat Defense",
     icon: AlertOctagon,
     path: "/dashboard/tools/malware-scanner",
@@ -80,7 +80,7 @@ export const SECURITY_TOOLS = [
   {
     id: "network-scanner",
     title: "Network Scanner",
-    description: "Scan your network for vulnerabilities",
+    description: "Check a domain's setup and local open ports",
     category: "Network",
     icon: Wifi,
     path: "/dashboard/tools/network-scanner",
@@ -88,15 +88,15 @@ export const SECURITY_TOOLS = [
   {
     id: "vpn-manager",
     title: "VPN Manager",
-    description: "Configure and monitor VPN connections",
+    description: "Generate a WireGuard VPN setup",
     category: "Network",
     icon: Globe,
     path: "/dashboard/tools/vpn-manager",
   },
   {
     id: "firewall-tool",
-    title: "Firewall Tool",
-    description: "Manage and monitor firewall rules",
+    title: "Firewall Builder",
+    description: "Build and export Linux firewall rules",
     category: "Network",
     icon: ShieldAlert,
     path: "/dashboard/tools/firewall-tool",
@@ -120,7 +120,7 @@ export const SECURITY_TOOLS = [
   {
     id: "secure-notes",
     title: "Secure Notes",
-    description: "Store sensitive information securely",
+    description: "Private notes only you can decrypt",
     category: "Data Protection",
     icon: StickyNote,
     path: "/dashboard/tools/secure-notes",
@@ -128,7 +128,7 @@ export const SECURITY_TOOLS = [
   {
     id: "vulnerability-assessment",
     title: "Vulnerability Assessment",
-    description: "Identify security vulnerabilities",
+    description: "Find vulnerable packages in your software",
     category: "Assessment",
     icon: Bug,
     path: "/dashboard/tools/vulnerability-assessment",
@@ -136,7 +136,7 @@ export const SECURITY_TOOLS = [
   {
     id: "device-security-scanner",
     title: "Device Security Scanner",
-    description: "Inspect endpoint security posture and gaps",
+    description: "Check this browser and device",
     category: "Assessment",
     icon: Laptop,
     path: "/dashboard/tools/device-security-scanner",
@@ -144,7 +144,7 @@ export const SECURITY_TOOLS = [
   {
     id: "security-audit",
     title: "Security Audit",
-    description: "Comprehensive security assessment",
+    description: "A guided audit with a to-do list",
     category: "Assessment",
     icon: ShieldCheck,
     path: "/dashboard/tools/security-audit",
@@ -152,7 +152,7 @@ export const SECURITY_TOOLS = [
   {
     id: "compliance-checker",
     title: "Compliance Checker",
-    description: "Verify alignment with security frameworks",
+    description: "Track GDPR, HIPAA, PCI DSS, ISO 27001 and SOX",
     category: "Governance",
     icon: ClipboardCheck,
     path: "/dashboard/tools/compliance-checker",
@@ -160,7 +160,7 @@ export const SECURITY_TOOLS = [
   {
     id: "api-integrations",
     title: "API Integrations",
-    description: "Connect CyberRest with external security tools",
+    description: "Send findings to Slack, Discord or a webhook",
     category: "Governance",
     icon: Plug,
     path: "/dashboard/tools/api-integrations",
@@ -168,7 +168,7 @@ export const SECURITY_TOOLS = [
   {
     id: "security-news",
     title: "Security News",
-    description: "Stay updated with latest security threats",
+    description: "Vulnerabilities being exploited right now",
     category: "Monitoring",
     icon: Newspaper,
     path: "/dashboard/tools/security-news",
@@ -176,7 +176,7 @@ export const SECURITY_TOOLS = [
   {
     id: "security-training",
     title: "Security Training",
-    description: "Interactive awareness modules for your team",
+    description: "Short courses with quizzes and certificates",
     category: "Governance",
     icon: GraduationCap,
     path: "/dashboard/tools/security-training",
@@ -187,3 +187,7 @@ export const TOOL_CATEGORIES = [
   "All",
   ...Array.from(new Set(SECURITY_TOOLS.map((tool) => tool.category))),
 ]
+
+export function getToolByPath(pathname) {
+  return SECURITY_TOOLS.find((tool) => tool.path === pathname)
+}

@@ -1,141 +1,89 @@
 import { useState } from "react"
-import { Link } from "react-router-dom"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card"
+import { Link, useSearchParams } from "react-router-dom"
+import { ArrowLeft, Shield } from "lucide-react"
+import { ErrorNote, Notice, useAction } from "../components/tool-kit"
 import { Button } from "../components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card"
 import { Input } from "../components/ui/input"
 import { Label } from "../components/ui/label"
-import { Alert, AlertDescription } from "../components/ui/alert"
-import { Shield, Mail, CheckCircle, ArrowLeft } from "lucide-react"
-import { motion } from "framer-motion"
+import { post } from "../lib/api"
+
+const DELIVERY = {
+  email: "If that address has an account, a reset link is on its way. It works for 30 minutes.",
+  console: "Email is not set up, so if that address has an account, its reset link was printed in the server's terminal.",
+  unavailable: "This server cannot send email yet. Ask a workspace admin to create a reset link for you.",
+}
+
+function RequestLink() {
+  const [email, setEmail] = useState("")
+  const [delivery, setDelivery] = useState("")
+  const { run, busy, error } = useAction(async (e) => {
+    e.preventDefault()
+    setDelivery((await post("/auth/forgot", { email })).delivery)
+  })
+  return (
+    <form onSubmit={run} className="space-y-4">
+      <ErrorNote>{error}</ErrorNote>
+      <Notice tone={delivery === "unavailable" ? "warning" : "success"}>{DELIVERY[delivery]}</Notice>
+      <div className="space-y-2">
+        <Label htmlFor="email">Email</Label>
+        <Input id="email" type="email" autoComplete="email" required placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+      </div>
+      <Button type="submit" disabled={busy} className="w-full rounded-full">{busy ? "Sending..." : "Send Reset Link"}</Button>
+    </form>
+  )
+}
+
+function ChoosePassword({ token }) {
+  const [form, setForm] = useState({ password: "", confirm: "" })
+  const [done, setDone] = useState(false)
+  const { run, busy, error } = useAction(async (e) => {
+    e.preventDefault()
+    if (form.password !== form.confirm) throw new Error("Passwords do not match")
+    await post("/auth/reset", { token, password: form.password })
+    setDone(true)
+  })
+  if (done) return <Notice>Your password was changed and all other sessions were signed out. You can sign in now.</Notice>
+  return (
+    <form onSubmit={run} className="space-y-4">
+      <ErrorNote>{error}</ErrorNote>
+      {[["password", "New password"], ["confirm", "Confirm new password"]].map(([key, label]) => (
+        <div key={key} className="space-y-2">
+          <Label htmlFor={key}>{label}</Label>
+          <Input id={key} type="password" autoComplete="new-password" minLength={8} required value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+        </div>
+      ))}
+      <Button type="submit" disabled={busy} className="w-full rounded-full">{busy ? "Saving..." : "Change Password"}</Button>
+    </form>
+  )
+}
 
 export default function ForgotPassword() {
-  const [email, setEmail] = useState("")
-  const [loading, setLoading] = useState(false)
-  const [sent, setSent] = useState(false)
-  const [error, setError] = useState("")
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setLoading(true)
-    setError("")
-
-    try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500))
-      setSent(true)
-    } catch (err) {
-      setError("Failed to send reset email. Please try again.")
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  if (sent) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 to-slate-900 p-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="w-full max-w-md"
-        >
-          <Card className="bg-slate-800/50 border-slate-700">
-            <CardHeader className="text-center">
-              <div className="mx-auto w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mb-4">
-                <CheckCircle className="h-8 w-8 text-green-500" />
-              </div>
-              <CardTitle className="text-white">Check your email</CardTitle>
-              <CardDescription className="text-slate-400">
-                We've sent a password reset link to {email}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="text-center text-sm text-slate-400">
-                <p>Didn't receive the email? Check your spam folder or</p>
-                <button 
-                  onClick={() => setSent(false)}
-                  className="text-cyan-400 hover:text-cyan-300 underline"
-                >
-                  try again
-                </button>
-              </div>
-              <Link to="/login">
-                <Button variant="outline" className="w-full border-slate-600 text-slate-300">
-                  <ArrowLeft className="h-4 w-4 mr-2" />
-                  Back to Sign In
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </div>
-    )
-  }
-
+  const [params] = useSearchParams()
+  const token = params.get("token")
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 to-slate-900 p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
-      >
+    <div className="obsidian-surface min-h-screen flex items-center justify-center p-5">
+      <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
-            <Shield className="h-8 w-8 text-cyan-500" />
-            <span className="text-2xl font-bold text-white">CyberRest</span>
+            <Shield className="h-8 w-8 text-primary" />
+            <span className="font-display text-2xl font-bold text-foreground">CyberRest</span>
           </Link>
-          <h1 className="text-2xl font-bold text-white mb-2">Reset your password</h1>
-          <p className="text-slate-400">Enter your email to receive a reset link</p>
+          <h1 className="font-display text-2xl font-bold text-foreground">{token ? "Choose a new password" : "Reset your password"}</h1>
         </div>
-
-        <Card className="bg-slate-800/50 border-slate-700">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-white">Forgot Password</CardTitle>
-            <CardDescription className="text-slate-400">
-              We'll send you a link to reset your password
-            </CardDescription>
+            <CardTitle className="text-lg">{token ? "New Password" : "Forgot Password"}</CardTitle>
+            <CardDescription>{token ? "Use at least 8 characters" : "We'll send you a link to choose a new one"}</CardDescription>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <Alert className="border-red-500/50 bg-red-500/10">
-                  <AlertDescription className="text-red-400">{error}</AlertDescription>
-                </Alert>
-              )}
-
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-white">Email</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                  <Input
-                    id="email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email"
-                    className="pl-10 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400"
-                    required
-                  />
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-cyan-500 hover:bg-cyan-600 text-white"
-              >
-                {loading ? "Sending..." : "Send Reset Link"}
-              </Button>
-            </form>
-
-            <div className="mt-6 text-center">
-              <Link to="/login" className="text-cyan-400 hover:text-cyan-300 font-medium flex items-center justify-center gap-2">
-                <ArrowLeft className="h-4 w-4" />
-                Back to Sign In
-              </Link>
-            </div>
+          <CardContent className="space-y-6">
+            {token ? <ChoosePassword token={token} /> : <RequestLink />}
+            <Link to="/login" className="flex items-center justify-center gap-1.5 text-sm text-primary hover:underline">
+              <ArrowLeft className="h-4 w-4" /> Back to Sign In
+            </Link>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
     </div>
   )
 }

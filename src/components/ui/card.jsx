@@ -2,12 +2,12 @@ import { forwardRef } from "react"
 import { cn } from "../../lib/utils"
 
 const Card = forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("rounded-lg border bg-card text-card-foreground shadow-sm", className)} {...props} />
+  <div ref={ref} className={cn("rounded-md border border-border bg-card text-card-foreground", className)} {...props} />
 ))
 Card.displayName = "Card"
 
 const CardHeader = forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("flex flex-col space-y-1.5 p-6", className)} {...props} />
+  <div ref={ref} className={cn("flex flex-col space-y-1.5 p-(--card-pad)", className)} {...props} />
 ))
 CardHeader.displayName = "CardHeader"
 
@@ -22,12 +22,12 @@ const CardDescription = forwardRef(({ className, ...props }, ref) => (
 CardDescription.displayName = "CardDescription"
 
 const CardContent = forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
+  <div ref={ref} className={cn("p-(--card-pad) pt-0", className)} {...props} />
 ))
 CardContent.displayName = "CardContent"
 
 const CardFooter = forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("flex items-center p-6 pt-0", className)} {...props} />
+  <div ref={ref} className={cn("flex items-center p-(--card-pad) pt-0", className)} {...props} />
 ))
 CardFooter.displayName = "CardFooter"
 

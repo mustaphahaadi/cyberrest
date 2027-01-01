@@ -1,0 +1,230 @@
+openapi: "3.1.0"
+info:
+  title: "CyberRest API"
+  version: "1.0.0"
+  description: "Read activity and send findings from your own systems. Keys are created in Settings, API keys. Each key may make 120 requests a minute."
+servers:
+  - url: "/api/v1"
+    description: "This CyberRest server"
+security:
+  - apiKey: []
+paths:
+  "/me":
+    get:
+      summary: "Get the account that owns the key"
+      operationId: "getMe"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/User"
+        "401":
+          "$ref": "#/components/responses/Error"
+        "429":
+          "$ref": "#/components/responses/Error"
+  "/events":
+    get:
+      summary: "List recent events, newest first"
+      description: "Admins see the whole workspace. Everyone else sees their own."
+      operationId: "listEvents"
+      parameters:
+        - name: "limit"
+          in: "query"
+          schema:
+            type: "integer"
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                type: "array"
+                items:
+                  "$ref": "#/components/schemas/Event"
+        "401":
+          "$ref": "#/components/responses/Error"
+        "429":
+          "$ref": "#/components/responses/Error"
+    post:
+      summary: "Record a finding"
+      description: "High and critical findings are also sent to connected integrations."
+      operationId: "createEvent"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/NewEvent"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Created"
+        "401":
+          "$ref": "#/components/responses/Error"
+        "429":
+          "$ref": "#/components/responses/Error"
+        "400":
+          "$ref": "#/components/responses/Error"
+  "/stats":
+    get:
+      summary: "Get totals for a period"
+      operationId: "getStats"
+      parameters:
+        - name: "days"
+          in: "query"
+          schema:
+            type: "integer"
+            minimum: 1
+            maximum: 365
+            default: 30
+      responses:
+        "200":
+          description: "OK"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Stats"
+        "401":
+          "$ref": "#/components/responses/Error"
+        "429":
+          "$ref": "#/components/responses/Error"
+components:
+  securitySchemes:
+    apiKey:
+      type: "http"
+      scheme: "bearer"
+  responses:
+    Error:
+      description: "Request failed"
+      content:
+        "application/json":
+          schema:
+            type: "object"
+            required:
+              - "error"
+            properties:
+              error:
+                type: "string"
+  schemas:
+    User:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        name:
+          type: "string"
+        email:
+          type: "string"
+        role:
+          type: "string"
+          enum:
+            - "viewer"
+            - "analyst"
+            - "admin"
+        mfa:
+          type: "boolean"
+    NewEvent:
+      type: "object"
+      required:
+        - "tool"
+        - "summary"
+      properties:
+        tool:
+          type: "string"
+          maxLength: 60
+        summary:
+          type: "string"
+          maxLength: 300
+        severity:
+          type: "string"
+          enum:
+            - "info"
+            - "low"
+            - "medium"
+            - "high"
+            - "critical"
+          default: "info"
+        score:
+          type: "integer"
+          minimum: 0
+          maximum: 100
+    Event:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        ts:
+          type: "integer"
+          description: "Milliseconds since 1970"
+        tool:
+          type: "string"
+        severity:
+          type: "string"
+          enum:
+            - "info"
+            - "low"
+            - "medium"
+            - "high"
+            - "critical"
+        summary:
+          type: "string"
+        score:
+          type:
+            - "integer"
+            - "null"
+        user:
+          type: "string"
+    Created:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+    Stats:
+      type: "object"
+      properties:
+        days:
+          type: "integer"
+        scope:
+          type: "string"
+          enum:
+            - "workspace"
+            - "personal"
+        total:
+          type: "integer"
+        activeUsers:
+          type: "integer"
+        byDay:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              day:
+                type: "string"
+              n:
+                type: "integer"
+        byTool:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              tool:
+                type: "string"
+              n:
+                type: "integer"
+        bySeverity:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              severity:
+                type: "string"
+              n:
+                type: "integer"

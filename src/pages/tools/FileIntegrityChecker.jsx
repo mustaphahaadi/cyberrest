@@ -8,6 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
 import { FileCheck, Copy, CheckCircle, XCircle, Info, AlertCircle } from "lucide-react"
+import { ToolHeader } from "@/components/tool-kit"
+import { recordRun } from "@/lib/api"
 
 const ALGORITHM_LABELS = {
   "SHA-256": "SHA-256 (Recommended)",
@@ -64,6 +66,7 @@ export default function FileIntegrityChecker() {
     try {
       const hash = await calculateFileHash(file, hashType)
       setCalculatedHash(hash)
+      recordRun("file-integrity-checker", `Calculated a ${hashType} hash`)
     } catch (err) {
       setError(err.message || "Failed to calculate file hash.")
     } finally {
@@ -82,7 +85,9 @@ export default function FileIntegrityChecker() {
     try {
       const hash = await calculateFileHash(file, hashType)
       setCalculatedHash(hash)
-      setVerificationResult(hash.toLowerCase() === expectedHash.trim().toLowerCase())
+      const matches = hash.toLowerCase() === expectedHash.trim().toLowerCase()
+      setVerificationResult(matches)
+      recordRun("file-integrity-checker", matches ? "A file matched its expected hash" : "A file did not match its expected hash", { severity: matches ? "info" : "high" })
     } catch (err) {
       setError(err.message || "Failed to verify file hash.")
     } finally {
@@ -102,7 +107,9 @@ export default function FileIntegrityChecker() {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="space-y-6">
+      <ToolHeader title="File Integrity Checker" privacy="The file stays on this device.">Calculate a file's hash, or compare it with the one its publisher lists.</ToolHeader>
+      <div className="grid gap-6 md:grid-cols-2">
       <Card className="md:col-span-2">
         <CardHeader>
           <CardTitle>File Integrity Checker</CardTitle>
@@ -180,7 +187,7 @@ export default function FileIntegrityChecker() {
                         className="absolute right-0 top-0 h-full"
                         onClick={copyToClipboard}
                       >
-                        {copied ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+                        {copied ? <CheckCircle className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
                       </Button>
                     </div>
                   </div>
@@ -214,20 +221,20 @@ export default function FileIntegrityChecker() {
                   <Alert
                     className={
                       verificationResult
-                        ? "bg-green-50 border-green-200 dark:bg-green-950/40 dark:border-green-800"
-                        : "bg-red-50 border-red-200 dark:bg-red-950/40 dark:border-red-800"
+                        ? "bg-success/10 border-success/40"
+                        : "bg-destructive/10 border-destructive/40"
                     }
                   >
                     {verificationResult ? (
-                      <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
+                      <CheckCircle className="h-4 w-4 text-success" />
                     ) : (
-                      <XCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
+                      <XCircle className="h-4 w-4 text-destructive" />
                     )}
                     <AlertDescription
                       className={
                         verificationResult
-                          ? "text-green-800 dark:text-green-200"
-                          : "text-red-800 dark:text-red-200"
+                          ? "text-success"
+                          : "text-destructive"
                       }
                     >
                       {verificationResult
@@ -249,7 +256,7 @@ export default function FileIntegrityChecker() {
                         className="absolute right-0 top-0 h-full"
                         onClick={copyToClipboard}
                       >
-                        {copied ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+                        {copied ? <CheckCircle className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
                       </Button>
                     </div>
                   </div>
@@ -267,6 +274,7 @@ export default function FileIntegrityChecker() {
           </Alert>
         </CardFooter>
       </Card>
+      </div>
     </div>
   )
 }

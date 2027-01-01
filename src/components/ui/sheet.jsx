@@ -1,29 +1,21 @@
-import { useState, useRef, useEffect } from "react"
+import * as DialogPrimitive from "@radix-ui/react-dialog"
+import { cn } from "@/lib/utils"
 
-export function Sheet({ children, className = "" }) {
-  return <div className={className}>{children}</div>
-}
+export const Sheet = DialogPrimitive.Root
 
-export function SheetTrigger({ children, onClick, className = "" }) {
-  return <button className={className} onClick={onClick}>{children}</button>
-}
-
-export function SheetContent({ children, className = "" }) {
-  return <div className={`fixed top-0 right-0 w-80 h-full bg-white shadow-lg z-50 ${className}`}>{children}</div>
-}
-
-export function SheetHeader({ children, className = "" }) {
-  return <div className={className}>{children}</div>
-}
-
-export function SheetTitle({ children, className = "" }) {
-  return <h2 className={className}>{children}</h2>
-}
-
-export function SheetDescription({ children, className = "" }) {
-  return <p className={className}>{children}</p>
-}
-
-export function SheetClose({ children, onClick, className = "" }) {
-  return <button className={className} onClick={onClick}>{children}</button>
+/** A panel that slides over the page. Escape, the backdrop and choosing a link all close it. */
+export function SheetContent({ side = "right", title, className, children, ...props }) {
+  return (
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60" />
+      <DialogPrimitive.Content
+        aria-describedby={undefined}
+        className={cn("fixed inset-y-0 z-50 h-full w-72 max-w-[85vw] bg-background shadow-lg focus:outline-none", side === "left" ? "left-0 border-r border-border" : "right-0 border-l border-border", className)}
+        {...props}
+      >
+        <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
+        {children}
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  )
 }

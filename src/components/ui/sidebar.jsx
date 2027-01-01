@@ -149,7 +149,7 @@ const Sidebar = React.forwardRef((props, ref) => {
     return (
       <div
         className={cn(
-          "flex h-full w-[--sidebar-width] flex-col bg-sidebar text-sidebar-foreground",
+          "flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border",
           className
         )}
         ref={ref}
@@ -166,7 +166,7 @@ const Sidebar = React.forwardRef((props, ref) => {
         <SheetContent
           data-sidebar="sidebar"
           data-mobile="true"
-          className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground border-r border-sidebar-border [&>button]:hidden"
           style={{
             "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
           }}
@@ -189,22 +189,22 @@ const Sidebar = React.forwardRef((props, ref) => {
     >
       <div
         className={cn(
-          "duration-200 relative h-svh w-[--sidebar-width] bg-transparent transition-[width] ease-linear",
+          "duration-200 relative h-svh w-(--sidebar-width) bg-transparent transition-[width] ease-linear",
           "group-data-[collapsible=offcanvas]:w-0",
           "group-data-[side=right]:rotate-180",
           variant === "floating" || variant === "inset"
-            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4))]"
-            : "group-data-[collapsible=icon]:w-[--sidebar-width-icon]"
+            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+1rem)]"
+            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)"
         )}
       />
       <div
         className={cn(
-          "fixed top-0 z-30 flex h-svh w-[--sidebar-width] flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-linear",
-          "group-data-[collapsible=offcanvas]:w-0",
-          "group-data-[side=right]:right-0",
+          "fixed top-0 z-30 flex h-svh w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border transition-[width] duration-200 ease-linear overflow-hidden",
+          "group-data-[collapsible=offcanvas]:w-0 group-data-[collapsible=offcanvas]:border-r-0",
+          "group-data-[side=right]:right-0 group-data-[side=right]:border-r-0 group-data-[side=right]:border-l",
           variant === "floating" || variant === "inset"
-            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4))]"
-            : "group-data-[collapsible=icon]:w-[--sidebar-width-icon]"
+            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+1rem)]"
+            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)"
         )}
       >
         {children}
@@ -253,9 +253,9 @@ const SidebarRail = React.forwardRef((props, ref) => {
       className={cn(
         "absolute z-20 hidden h-svh cursor-pointer items-center justify-center bg-transparent text-sidebar-foreground transition-[width] duration-200 ease-linear group-data-[collapsible=icon]:flex",
         "group-data-[side=left]:left-0 group-data-[side=right]:right-0",
-        "w-[--sidebar-width-icon] group-data-[collapsible=offcanvas]:w-0",
-        "group-data-[collapsible=offcanvas]:group-data-[side=left]:-left-[--sidebar-width-icon]",
-        "group-data-[collapsible=offcanvas]:group-data-[side=right]:-right-[--sidebar-width-icon]",
+        "w-(--sidebar-width-icon) group-data-[collapsible=offcanvas]:w-0",
+        "group-data-[collapsible=offcanvas]:group-data-[side=left]:-left-(--sidebar-width-icon)",
+        "group-data-[collapsible=offcanvas]:group-data-[side=right]:-right-(--sidebar-width-icon)",
         "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",
         "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2",
         className
@@ -276,7 +276,7 @@ const SidebarInset = React.forwardRef((props, ref) => {
       data-sidebar="inset"
       className={cn(
         "relative flex min-h-svh flex-1 flex-col bg-background",
-        "peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow",
+        "peer-data-[variant=inset]:min-h-[calc(100svh-1rem)] md:peer-data-[variant=inset]:m-2 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow",
         className
       )}
       {...rest}
@@ -333,7 +333,7 @@ const SidebarSeparator = React.forwardRef((props, ref) => {
     <Separator
       ref={ref}
       data-sidebar="separator"
-      className={cn("mx-2 w-auto bg-sidebar-border", className)}
+      className={cn("mx-2 w-auto border-sidebar-border", className)}
       {...rest}
     />
   )
@@ -391,7 +391,7 @@ const SidebarGroupLabel = React.forwardRef((props, ref) => {
 SidebarGroupLabel.displayName = "SidebarGroupLabel"
 
 const SidebarGroupAction = React.forwardRef((props, ref) => {
-  const { asChild, className, showOnHover, ...rest } = props
+  const { asChild, className, showOnHover: _showOnHover, ...rest } = props
   const Comp = asChild ? Slot : "button"
 
   return (
@@ -485,10 +485,10 @@ const SidebarMenuButton = React.forwardRef((props, ref) => {
       ref={ref}
       data-sidebar="menu-button"
       data-size={size}
+      data-active={isActive ? "true" : undefined}
       className={cn(
         sidebarMenuButtonVariants({ variant, size }),
-        className,
-        isActive && "data-[active=true]"
+        className
       )}
       {...filteredProps}
     >
@@ -596,7 +596,7 @@ const SidebarMenuSkeleton = React.forwardRef((props, ref) => {
         />
       )}
       <Skeleton
-        className="h-4 flex-1 max-w-[--skeleton-width]"
+        className="h-4 flex-1 max-w-(--skeleton-width)"
         data-sidebar="menu-skeleton-text"
         style={{
           "--skeleton-width": width,
@@ -640,9 +640,10 @@ const SidebarMenuSubButton = React.forwardRef((props, ref) => {
       ref={ref}
       data-sidebar="menu-sub-button"
       data-size={size}
+      data-active={isActive ? "true" : undefined}
       className={cn(
         "flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sidebar-foreground outline-none ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
-        isActive && "data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground",
+        "data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground",
         size === "sm" && "text-xs",
         size === "md" && "text-sm",
         "group-data-[collapsible=icon]:hidden",

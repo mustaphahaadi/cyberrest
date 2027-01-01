@@ -1,215 +1,67 @@
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card"
-import { Button } from "../../components/ui/button"
-import { Badge } from "../../components/ui/badge"
-import { Progress } from "../../components/ui/progress"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs"
-import { motion } from "framer-motion"
-import { 
-  Smartphone, 
-  Laptop, 
-  Tablet, 
-  Shield, 
-  AlertTriangle, 
-  CheckCircle,
-  Scan,
-  Wifi,
-  Lock
-} from "lucide-react"
+import { Finding, Findings, Notice, Stat, ToolHeader, scoreTone, useAction, ErrorNote } from "@/components/tool-kit"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { recordRun } from "@/lib/api"
+import { describeAgent } from "@/lib/format"
+
+async function inspect() {
+  const checks = []
+  const add = (tone, title, detail) => checks.push({ tone, title, detail })
+  const local = ["localhost", "127.0.0.1"].includes(location.hostname)
+  add(location.protocol === "https:" ? "pass" : local ? "info" : "fail", "Connection to CyberRest", location.protocol === "https:" ? "Encrypted with HTTPS." : local ? "Running on this computer, so HTTPS is not needed." : "Not encrypted. Ask the operator to turn on HTTPS.")
+
+  const passkeys = window.PublicKeyCredential
+  const biometric = passkeys ? await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false) : false
+  add(biometric ? "pass" : "warn", "Screen lock and passkeys", biometric ? "This device has a PIN, fingerprint or face unlock that websites can use." : "No usable device unlock was found. Set a PIN or biometrics so you can use passkeys.")
+
+  add(navigator.globalPrivacyControl ? "pass" : "info", "Global Privacy Control", navigator.globalPrivacyControl ? "Your browser asks sites not to sell your data." : "Not on. Firefox, Brave and some extensions offer it.")
+  add(navigator.webdriver ? "warn" : "pass", "Browser automation", navigator.webdriver ? "This browser is being controlled by software." : "The browser is not under remote control.")
+
+  for (const [name, title] of [["geolocation", "Location"], ["camera", "Camera"], ["microphone", "Microphone"], ["notifications", "Notifications"]]) {
+    const state = await navigator.permissions?.query({ name }).then((p) => p.state, () => null)
+    if (state) add(state === "granted" ? "warn" : "pass", `${title} access`, state === "granted" ? "This site is allowed to use it, but does not need it. Remove it in the site settings." : state === "denied" ? "Blocked for this site." : "Sites must ask first.")
+  }
+
+  const major = Number(navigator.userAgentData?.brands?.find((b) => /Chromium/.test(b.brand))?.version)
+  add("info", "Browser", `${describeAgent(navigator.userAgent)}${major ? `, engine version ${major}` : ""}. Open the browser's About page to confirm it is current.`)
+  const graded = checks.filter((c) => c.tone !== "info")
+  return { checks, score: Math.round((graded.filter((c) => c.tone === "pass").length / graded.length) * 100) }
+}
 
 export default function DeviceSecurityScanner() {
-  const [scanning, setScanning] = useState(false)
-  const [devices] = useState([
-    {
-      id: 1,
-      name: "MacBook Pro",
-      type: "laptop",
-      os: "macOS 14.0",
-      status: "secure",
-      lastScan: "2024-01-15",
-      issues: 0
-    },
-    {
-      id: 2,
-      name: "iPhone 15",
-      type: "mobile",
-      os: "iOS 17.0",
-      status: "warning",
-      lastScan: "2024-01-14",
-      issues: 2
-    },
-    {
-      id: 3,
-      name: "iPad Air",
-      type: "tablet",
-      os: "iPadOS 17.0",
-      status: "secure",
-      lastScan: "2024-01-13",
-      issues: 0
-    }
-  ])
-
-  const handleScan = () => {
-    setScanning(true)
-    setTimeout(() => setScanning(false), 3000)
-  }
-
-  const getDeviceIcon = (type) => {
-    switch (type) {
-      case "laptop": return <Laptop className="h-6 w-6" />
-      case "mobile": return <Smartphone className="h-6 w-6" />
-      case "tablet": return <Tablet className="h-6 w-6" />
-      default: return <Shield className="h-6 w-6" />
-    }
-  }
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case "secure": return "bg-green-100 text-green-800"
-      case "warning": return "bg-yellow-100 text-yellow-800"
-      case "critical": return "bg-red-100 text-red-800"
-      default: return "bg-gray-100 text-gray-800"
-    }
-  }
-
+  const [result, setResult] = useState(null)
+  const scan = useAction(async () => {
+    const next = await inspect()
+    setResult(next)
+    recordRun("device-security-scanner", `Browser and device check: ${next.score}/100`, { severity: next.score < 60 ? "medium" : "info" })
+  })
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">Device Security Scanner</h2>
-        <p className="text-muted-foreground">Scan and monitor the security status of all your devices</p>
-      </div>
-
-      <Tabs defaultValue="devices" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="devices">My Devices</TabsTrigger>
-          <TabsTrigger value="scan">Quick Scan</TabsTrigger>
-          <TabsTrigger value="settings">Settings</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="devices" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {devices.map((device) => (
-              <motion.div
-                key={device.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="p-6 border rounded-lg"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    {getDeviceIcon(device.type)}
-                    <div>
-                      <h3 className="font-medium">{device.name}</h3>
-                      <p className="text-sm text-muted-foreground">{device.os}</p>
-                    </div>
-                  </div>
-                  <Badge className={getStatusColor(device.status)}>
-                    {device.status}
-                  </Badge>
-                </div>
-                
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span>Last Scan:</span>
-                    <span>{device.lastScan}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Issues Found:</span>
-                    <span className={device.issues > 0 ? "text-yellow-600" : "text-green-600"}>
-                      {device.issues}
-                    </span>
-                  </div>
-                </div>
-
-                <Button variant="outline" size="sm" className="w-full mt-4">
-                  <Scan className="h-4 w-4 mr-2" />
-                  Scan Device
-                </Button>
-              </motion.div>
-            ))}
-          </div>
-        </TabsContent>
-
-        <TabsContent value="scan" className="space-y-4">
+      <ToolHeader title="Device Security Scanner" privacy="Checks run in this browser." action={<Button onClick={scan.run} disabled={scan.busy}>{scan.busy ? "Checking..." : result ? "Check again" : "Check this device"}</Button>}>
+        See how this browser and device are set up.
+      </ToolHeader>
+      <ErrorNote>{scan.error}</ErrorNote>
+      {result && (
+        <>
+          <Stat label="Checks passed" value={`${result.score}%`} tone={scoreTone(result.score)} />
           <Card>
-            <CardHeader>
-              <CardTitle>Quick Security Scan</CardTitle>
-              <CardDescription>Perform a quick security check on all connected devices</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="text-center p-4 border rounded-lg">
-                  <Wifi className="h-8 w-8 mx-auto mb-2 text-blue-500" />
-                  <h4 className="font-medium">Network Security</h4>
-                  <p className="text-sm text-muted-foreground">Check network connections</p>
-                </div>
-                <div className="text-center p-4 border rounded-lg">
-                  <Lock className="h-8 w-8 mx-auto mb-2 text-green-500" />
-                  <h4 className="font-medium">Encryption Status</h4>
-                  <p className="text-sm text-muted-foreground">Verify device encryption</p>
-                </div>
-                <div className="text-center p-4 border rounded-lg">
-                  <Shield className="h-8 w-8 mx-auto mb-2 text-purple-500" />
-                  <h4 className="font-medium">Security Updates</h4>
-                  <p className="text-sm text-muted-foreground">Check for updates</p>
-                </div>
-              </div>
-
-              <Button 
-                onClick={handleScan} 
-                disabled={scanning}
-                className="w-full"
-              >
-                {scanning ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    Scanning Devices...
-                  </>
-                ) : (
-                  <>
-                    <Scan className="h-4 w-4 mr-2" />
-                    Start Security Scan
-                  </>
-                )}
-              </Button>
-            </CardContent>
+            <CardHeader><CardTitle className="text-lg">Results</CardTitle></CardHeader>
+            <CardContent><Findings>{result.checks.map((c) => <Finding key={c.title} tone={c.tone} title={c.title}>{c.detail}</Finding>)}</Findings></CardContent>
           </Card>
-        </TabsContent>
-
-        <TabsContent value="settings" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Scanner Settings</CardTitle>
-              <CardDescription>Configure device scanning preferences</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-medium">Auto-scan devices</h4>
-                    <p className="text-sm text-muted-foreground">Automatically scan devices daily</p>
-                  </div>
-                  <input type="checkbox" defaultChecked />
-                </div>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-medium">Real-time monitoring</h4>
-                    <p className="text-sm text-muted-foreground">Monitor device security in real-time</p>
-                  </div>
-                  <input type="checkbox" defaultChecked />
-                </div>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-medium">Security notifications</h4>
-                    <p className="text-sm text-muted-foreground">Get notified of security issues</p>
-                  </div>
-                  <input type="checkbox" defaultChecked />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+        </>
+      )}
+      <Card>
+        <CardHeader><CardTitle className="text-lg">Check these yourself</CardTitle><CardDescription>For safety, browsers do not let a website see these settings.</CardDescription></CardHeader>
+        <CardContent>
+          <Findings>
+            <Finding tone="info" title="Disk encryption">Windows: Settings, Privacy &amp; security, Device encryption. Mac: System Settings, Privacy &amp; Security, FileVault. Linux: chosen when installing.</Finding>
+            <Finding tone="info" title="System updates">Windows: Settings, Windows Update. Mac: System Settings, General, Software Update. Linux: your package manager.</Finding>
+            <Finding tone="info" title="Firewall">Windows: Windows Security, Firewall. Mac: System Settings, Network, Firewall. Linux: run ufw status.</Finding>
+          </Findings>
+          <Notice tone="info" className="mt-3">The security audit covers these and turns them into a to-do list.</Notice>
+        </CardContent>
+      </Card>
     </div>
   )
 }

@@ -1,7 +1,8 @@
+import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
 import Navbar from "../components/Navbar"
 import Footer from "../components/Footer"
-import { Shield, Lock, Activity, Zap, ArrowRight, CheckCircle, Users, Cpu, Globe, BarChart } from "lucide-react"
+import { Shield, Lock, CheckCircle, BarChart } from "lucide-react"
 
 const products = [
   {
@@ -56,8 +57,8 @@ export default function Products() {
       <Navbar />
       
       {/* Hero Section */}
-      <section className="pt-32 pb-16">
-        <div className="container mx-auto px-4">
+      <section className="pt-16 pb-12">
+        <div className="shell">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -76,7 +77,7 @@ export default function Products() {
 
       {/* Products Grid */}
       <section className="py-16">
-        <div className="container mx-auto px-4">
+        <div className="shell">
           <div className="grid md:grid-cols-2 gap-8">
             {products.map((product, index) => (
               <motion.div
@@ -112,7 +113,7 @@ export default function Products() {
 
       {/* CTA Section */}
       <section className="py-16 bg-primary/5">
-        <div className="container mx-auto px-4">
+        <div className="shell">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -127,12 +128,12 @@ export default function Products() {
               Get started with CyberRest today and experience enterprise-grade security.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="px-8 py-3 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-colors">
-                Start Free Trial
-              </button>
-              <button className="px-8 py-3 bg-secondary text-secondary-foreground rounded-lg font-semibold hover:bg-secondary/90 transition-colors">
+              <Link to="/signup" className="px-8 py-3 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-colors">
+                Create Free Account
+              </Link>
+              <Link to="/contact?subject=Sales" className="px-8 py-3 bg-secondary text-secondary-foreground rounded-lg font-semibold hover:bg-secondary/90 transition-colors">
                 Contact Sales
-              </button>
+              </Link>
             </div>
           </motion.div>
         </div>

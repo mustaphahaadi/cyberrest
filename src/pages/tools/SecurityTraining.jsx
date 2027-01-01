@@ -1,302 +1,86 @@
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card"
-import { Button } from "../../components/ui/button"
-import { Badge } from "../../components/ui/badge"
-import { Progress } from "../../components/ui/progress"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs"
-import { motion } from "framer-motion"
-import { 
-  GraduationCap, 
-  Play, 
-  CheckCircle, 
-  Clock, 
-  Award,
-  BookOpen,
-  Users,
-  Target
-} from "lucide-react"
+import { ArrowLeft, Award, CheckCircle2 } from "lucide-react"
+import { ErrorNote, Notice, Stat, ToolHeader } from "@/components/tool-kit"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useAuth } from "@/contexts/AuthContext"
+import { COURSES } from "@/data/courses"
+import { recordRun, usePref } from "@/lib/api"
+import { downloadFile, formatDate } from "@/lib/format"
+
+const escapeXml = (s) => s.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`)
+const certificate = (name, course, ts) => `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600" font-family="Georgia, serif" text-anchor="middle"><rect width="900" height="600" fill="#fffdf7"/><rect x="24" y="24" width="852" height="552" fill="none" stroke="#b7860b" stroke-width="3"/><text x="450" y="140" font-size="22" fill="#555">CyberRest Security Training</text><text x="450" y="220" font-size="40" fill="#111">Certificate of Completion</text><text x="450" y="320" font-size="34" fill="#111">${escapeXml(name)}</text><text x="450" y="375" font-size="20" fill="#555">completed</text><text x="450" y="425" font-size="28" fill="#111">${escapeXml(course)}</text><text x="450" y="510" font-size="18" fill="#555">${escapeXml(formatDate(ts))}</text></svg>`
+
+function Course({ course, onBack, onPass }) {
+  const [step, setStep] = useState(0)
+  const [answers, setAnswers] = useState({})
+  const [graded, setGraded] = useState(false)
+  const right = course.quiz.filter((q, i) => answers[i] === q.answer).length
+  const quiz = step === course.lessons.length
+  return (
+    <Card>
+      <CardHeader>
+        <button type="button" onClick={onBack} className="mb-2 flex items-center gap-1 self-start text-sm text-primary hover:underline"><ArrowLeft className="h-4 w-4" /> All courses</button>
+        <CardTitle className="text-lg">{quiz ? "Quiz" : course.lessons[step][0]}</CardTitle>
+        <CardDescription>{course.title} · step {step + 1} of {course.lessons.length + 1}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        {quiz ? course.quiz.map((q, i) => (
+          <fieldset key={q.q} disabled={graded} className="space-y-2">
+            <legend className="text-sm font-medium">{q.q}</legend>
+            {q.options.map((option, n) => (
+              <label key={option} className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm ${graded && n === q.answer ? "border-success/60 bg-success/10" : graded && answers[i] === n ? "border-destructive/60 bg-destructive/10" : "border-border"}`}>
+                <input type="radio" name={`q${i}`} className="accent-primary" checked={answers[i] === n} onChange={() => setAnswers({ ...answers, [i]: n })} />{option}
+              </label>
+            ))}
+          </fieldset>
+        )) : <p className="max-w-prose leading-relaxed">{course.lessons[step][1]}</p>}
+        {graded && <Notice tone={right === course.quiz.length ? "success" : "warning"}>{right === course.quiz.length ? "All correct. Course complete." : `${right} of ${course.quiz.length} correct. You need them all to pass.`}</Notice>}
+        <div className="flex gap-2">
+          {step > 0 && !graded && <Button variant="outline" onClick={() => setStep(step - 1)}>Back</Button>}
+          {!quiz && <Button onClick={() => setStep(step + 1)}>{step + 1 === course.lessons.length ? "Take the quiz" : "Next"}</Button>}
+          {quiz && !graded && <Button disabled={Object.keys(answers).length < course.quiz.length} onClick={() => { setGraded(true); if (right === course.quiz.length) onPass() }}>Check answers</Button>}
+          {graded && (right === course.quiz.length ? <Button onClick={onBack}>Done</Button> : <Button onClick={() => { setAnswers({}); setGraded(false); setStep(0) }}>Review and retry</Button>)}
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
 
 export default function SecurityTraining() {
-  const [courses] = useState([
-    {
-      id: 1,
-      title: "Phishing Awareness Training",
-      description: "Learn to identify and avoid phishing attacks",
-      duration: "30 min",
-      difficulty: "Beginner",
-      progress: 100,
-      status: "completed",
-      certificate: true
-    },
-    {
-      id: 2,
-      title: "Password Security Best Practices",
-      description: "Create and manage strong passwords effectively",
-      duration: "25 min",
-      difficulty: "Beginner",
-      progress: 60,
-      status: "in-progress",
-      certificate: false
-    },
-    {
-      id: 3,
-      title: "Social Engineering Defense",
-      description: "Protect against social engineering attacks",
-      duration: "45 min",
-      difficulty: "Intermediate",
-      progress: 0,
-      status: "not-started",
-      certificate: true
-    },
-    {
-      id: 4,
-      title: "Incident Response Procedures",
-      description: "Learn how to respond to security incidents",
-      duration: "60 min",
-      difficulty: "Advanced",
-      progress: 0,
-      status: "not-started",
-      certificate: true
-    }
-  ])
-
-  const [teamStats] = useState({
-    totalEmployees: 25,
-    completedTraining: 18,
-    inProgress: 5,
-    notStarted: 2,
-    averageScore: 87
-  })
-
-  const getDifficultyColor = (difficulty) => {
-    switch (difficulty) {
-      case "Beginner": return "bg-green-100 text-green-800"
-      case "Intermediate": return "bg-yellow-100 text-yellow-800"
-      case "Advanced": return "bg-red-100 text-red-800"
-      default: return "bg-gray-100 text-gray-800"
-    }
-  }
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case "completed": return "bg-green-100 text-green-800"
-      case "in-progress": return "bg-blue-100 text-blue-800"
-      case "not-started": return "bg-gray-100 text-gray-800"
-      default: return "bg-gray-100 text-gray-800"
-    }
-  }
-
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case "completed": return <CheckCircle className="h-4 w-4" />
-      case "in-progress": return <Clock className="h-4 w-4" />
-      case "not-started": return <BookOpen className="h-4 w-4" />
-      default: return <BookOpen className="h-4 w-4" />
-    }
-  }
-
+  const { user } = useAuth()
+  const [done, save, error] = usePref("training", {})
+  const [open, setOpen] = useState(null)
+  if (!done) return <ErrorNote>{error}</ErrorNote>
+  const course = COURSES.find((c) => c.id === open)
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">Security Training</h2>
-        <p className="text-muted-foreground">Enhance your team's security awareness with interactive training</p>
-      </div>
-
-      <Tabs defaultValue="courses" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="courses">My Courses</TabsTrigger>
-          <TabsTrigger value="team">Team Progress</TabsTrigger>
-          <TabsTrigger value="certificates">Certificates</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="courses" className="space-y-4">
+      <ToolHeader title="Security Training">Short lessons, each with a three-question quiz and a certificate.</ToolHeader>
+      <ErrorNote>{error}</ErrorNote>
+      {course ? (
+        <Course key={course.id} course={course} onBack={() => setOpen(null)} onPass={() => {
+          save({ ...done, [course.id]: done[course.id] || Date.now() })
+          recordRun("security-training", `Completed "${course.title}"`)
+        }} />
+      ) : (
+        <>
+          <Stat label="Completed" value={`${Object.keys(done).length} of ${COURSES.length}`} />
           <div className="grid gap-4 md:grid-cols-2">
-            {courses.map((course, index) => (
-              <motion.div
-                key={course.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <Card>
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <CardTitle className="text-lg">{course.title}</CardTitle>
-                        <CardDescription>{course.description}</CardDescription>
-                      </div>
-                      {course.certificate && course.status === "completed" && (
-                        <Award className="h-5 w-5 text-yellow-500" />
-                      )}
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between text-sm">
-                        <div className="flex items-center gap-4">
-                          <span className="flex items-center gap-1">
-                            <Clock className="h-4 w-4" />
-                            {course.duration}
-                          </span>
-                          <Badge className={getDifficultyColor(course.difficulty)}>
-                            {course.difficulty}
-                          </Badge>
-                        </div>
-                        <Badge className={getStatusColor(course.status)}>
-                          {getStatusIcon(course.status)}
-                          {course.status.replace("-", " ")}
-                        </Badge>
-                      </div>
-
-                      {course.progress > 0 && (
-                        <div className="space-y-2">
-                          <div className="flex justify-between text-sm">
-                            <span>Progress</span>
-                            <span>{course.progress}%</span>
-                          </div>
-                          <Progress value={course.progress} className="h-2" />
-                        </div>
-                      )}
-
-                      <Button 
-                        className="w-full" 
-                        variant={course.status === "completed" ? "outline" : "default"}
-                      >
-                        <Play className="h-4 w-4 mr-2" />
-                        {course.status === "completed" ? "Review Course" : 
-                         course.status === "in-progress" ? "Continue" : "Start Course"}
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+            {COURSES.map((c) => (
+              <Card key={c.id}>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-lg">{c.title}{done[c.id] && <CheckCircle2 className="h-4 w-4 text-success" aria-label="Completed" />}</CardTitle>
+                  <CardDescription>{c.minutes} min{done[c.id] ? ` · completed ${formatDate(done[c.id])}` : ""}</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-wrap gap-2">
+                  <Button size="sm" variant={done[c.id] ? "outline" : "default"} onClick={() => setOpen(c.id)}>{done[c.id] ? "Take again" : "Start"}</Button>
+                  {done[c.id] && <Button size="sm" variant="outline" className="gap-1.5" onClick={() => downloadFile(`certificate-${c.id}.svg`, certificate(user.name, c.title, done[c.id]), "image/svg+xml")}><Award className="h-3.5 w-3.5" /> Certificate</Button>}
+                </CardContent>
+              </Card>
             ))}
           </div>
-        </TabsContent>
-
-        <TabsContent value="team" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-4">
-            <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Total Employees</p>
-                    <p className="text-2xl font-bold">{teamStats.totalEmployees}</p>
-                  </div>
-                  <Users className="h-8 w-8 text-blue-500" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Completed</p>
-                    <p className="text-2xl font-bold text-green-600">{teamStats.completedTraining}</p>
-                  </div>
-                  <CheckCircle className="h-8 w-8 text-green-500" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">In Progress</p>
-                    <p className="text-2xl font-bold text-blue-600">{teamStats.inProgress}</p>
-                  </div>
-                  <Clock className="h-8 w-8 text-blue-500" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Average Score</p>
-                    <p className="text-2xl font-bold text-purple-600">{teamStats.averageScore}%</p>
-                  </div>
-                  <Target className="h-8 w-8 text-purple-500" />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Team Training Progress</CardTitle>
-              <CardDescription>Overview of team training completion</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="flex justify-between text-sm">
-                  <span>Overall Completion</span>
-                  <span>{Math.round((teamStats.completedTraining / teamStats.totalEmployees) * 100)}%</span>
-                </div>
-                <Progress 
-                  value={(teamStats.completedTraining / teamStats.totalEmployees) * 100} 
-                  className="h-3" 
-                />
-                
-                <div className="grid gap-4 md:grid-cols-3 mt-6">
-                  <div className="text-center p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-green-600">{teamStats.completedTraining}</div>
-                    <div className="text-sm text-muted-foreground">Completed Training</div>
-                  </div>
-                  <div className="text-center p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-blue-600">{teamStats.inProgress}</div>
-                    <div className="text-sm text-muted-foreground">In Progress</div>
-                  </div>
-                  <div className="text-center p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-gray-600">{teamStats.notStarted}</div>
-                    <div className="text-sm text-muted-foreground">Not Started</div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="certificates" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>My Certificates</CardTitle>
-              <CardDescription>View and download your training certificates</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {courses
-                  .filter(course => course.status === "completed" && course.certificate)
-                  .map((course) => (
-                    <div key={course.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div className="flex items-center gap-4">
-                        <Award className="h-8 w-8 text-yellow-500" />
-                        <div>
-                          <h4 className="font-medium">{course.title}</h4>
-                          <p className="text-sm text-muted-foreground">Completed on January 15, 2024</p>
-                        </div>
-                      </div>
-                      <Button variant="outline" size="sm">
-                        Download Certificate
-                      </Button>
-                    </div>
-                  ))}
-                
-                {courses.filter(course => course.status === "completed" && course.certificate).length === 0 && (
-                  <div className="text-center py-8">
-                    <GraduationCap className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                    <h3 className="text-lg font-medium">No certificates yet</h3>
-                    <p className="text-muted-foreground">Complete training courses to earn certificates</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+        </>
+      )}
     </div>
   )
 }

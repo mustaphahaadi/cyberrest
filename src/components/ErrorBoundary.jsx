@@ -8,7 +8,7 @@ class ErrorBoundary extends React.Component {
     this.state = { hasError: false, error: null, errorInfo: null }
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError() {
     return { hasError: true }
   }
 
@@ -36,8 +36,8 @@ class ErrorBoundary extends React.Component {
         <div className="min-h-screen flex items-center justify-center bg-background">
           <div className="max-w-md w-full mx-4">
             <div className="text-center">
-              <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-6">
-                <AlertTriangle className="h-8 w-8 text-red-600" />
+              <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-destructive/10 mb-6">
+                <AlertTriangle className="h-8 w-8 text-destructive" />
               </div>
               
               <h1 className="text-2xl font-bold text-foreground mb-2">
@@ -66,7 +66,7 @@ class ErrorBoundary extends React.Component {
                     Error Details (Development)
                   </summary>
                   <div className="mt-2 p-4 bg-muted rounded-md text-xs font-mono overflow-auto">
-                    <div className="text-red-600 font-semibold mb-2">
+                    <div className="text-destructive font-semibold mb-2">
                       {this.state.error.toString()}
                     </div>
                     <div className="text-muted-foreground whitespace-pre-wrap">

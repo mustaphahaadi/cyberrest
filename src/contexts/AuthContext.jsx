@@ -1,7 +1,6 @@
-"use client"
-
-import { createContext, useContext, useState, useEffect } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { api, authEvents, post } from "../lib/api"
 
 const AuthContext = createContext()
 
@@ -11,99 +10,58 @@ export function useAuth() {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
+  const [plan, setPlan] = useState("free")
   const [loading, setLoading] = useState(true)
-  const [subscription, setSubscription] = useState({
-    plan: "free",
-    status: "active",
-    startDate: new Date().toISOString(),
-    billingCycle: "monthly",
-    price: 0
-  })
   const navigate = useNavigate()
 
-  // Check if user is logged in on initial load
-  useEffect(() => {
+  const refresh = useCallback(async () => {
     try {
-      const storedUser = localStorage.getItem("user")
-      const storedSubscription = localStorage.getItem("subscription")
-      if (storedUser) {
-        setUser(JSON.parse(storedUser))
-      }
-      if (storedSubscription) {
-        setSubscription(JSON.parse(storedSubscription))
-      }
-    } catch (error) {
-      console.error("Failed to restore auth session:", error)
-      localStorage.removeItem("user")
-      localStorage.removeItem("subscription")
+      const me = await api("/me")
+      setUser(me.user)
+      setPlan(me.plan)
+    } catch (err) {
+      if (err.status === 401) setUser(null)
     } finally {
       setLoading(false)
     }
   }, [])
 
-  // Login function
-  const login = (email, password) => {
-    // This is a mock login function
-    // In a real app, you would make an API call to your backend
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        if (email === "demo@example.com" && password === "password") {
-          const user = {
-            id: "1",
-            name: "Demo User",
-            email: "demo@example.com",
-            role: "user",
-          }
-          setUser(user)
-          localStorage.setItem("user", JSON.stringify(user))
-          resolve(user)
-        } else {
-          reject(new Error("Invalid email or password"))
-        }
-      }, 1000)
-    })
-  }
+  useEffect(() => {
+    // Left over from the earlier browser-only demo login.
+    for (const key of ["user", "subscription", "cyberrest_admin_users", "cyberrest_admin_policies", "cyberrest_admin_logs"]) localStorage.removeItem(key)
+    refresh()
+    const signedOut = () => setUser(null)
+    authEvents.addEventListener("signed-out", signedOut)
+    authEvents.addEventListener("must-enroll", refresh)
+    return () => {
+      authEvents.removeEventListener("signed-out", signedOut)
+      authEvents.removeEventListener("must-enroll", refresh)
+    }
+  }, [refresh])
 
-  // Register function
-  const register = (name, email, password) => {
-    // This is a mock register function
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        const user = {
-          id: "2",
-          name,
-          email,
-          role: "user",
-        }
-        setUser(user)
-        localStorage.setItem("user", JSON.stringify(user))
-        resolve(user)
-      }, 1000)
-    })
-  }
-
-  // Logout function
-  const logout = () => {
-    setUser(null)
-    localStorage.removeItem("user")
-    localStorage.removeItem("subscription")
-    navigate("/login")
-  }
-
-  const updateSubscription = (newSubscription) => {
-    setSubscription(newSubscription)
-    localStorage.setItem("subscription", JSON.stringify(newSubscription))
-  }
-
-  const value = {
-    user,
-    loading,
-    subscription,
-    login,
-    register,
-    logout,
-    updateSubscription,
-  }
+  const value = useMemo(() => {
+    const signIn = async (path, body) => {
+      const { user: next } = await post(path, body)
+      setUser(next)
+      refresh()
+      return next
+    }
+    return {
+      user,
+      plan,
+      loading,
+      refresh,
+      setUser,
+      isAdmin: user?.role === "admin",
+      login: (email, password, code) => signIn("/auth/login", { email, password, code }),
+      register: (name, email, password, invite) => signIn("/auth/register", { name, email, password, invite }),
+      logout: async () => {
+        await post("/auth/logout").catch(() => {})
+        setUser(null)
+        navigate("/login")
+      },
+    }
+  }, [user, plan, loading, refresh, navigate])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

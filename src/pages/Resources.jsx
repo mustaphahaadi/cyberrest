@@ -1,57 +1,13 @@
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { BookOpen, FileText, Users, MessageSquare, ArrowRight } from "lucide-react";
+import { BookOpen, FileText, Code, MessageSquare, ArrowRight } from "lucide-react";
 
 const resources = [
-  {
-    title: "Documentation",
-    description: "Comprehensive guides and API references",
-    icon: BookOpen,
-    link: "/docs",
-    items: [
-      "Getting Started Guide",
-      "API Documentation",
-      "Integration Tutorials",
-      "Best Practices"
-    ]
-  },
-  {
-    title: "Blog",
-    description: "Latest insights and updates",
-    icon: FileText,
-    link: "/blog",
-    items: [
-      "Security Best Practices",
-      "Industry Trends",
-      "Product Updates",
-      "Success Stories"
-    ]
-  },
-  {
-    title: "Case Studies",
-    description: "Real-world implementations",
-    icon: Users,
-    link: "/case-studies",
-    items: [
-      "Enterprise Solutions",
-      "SMB Success Stories",
-      "Industry Solutions",
-      "Implementation Guides"
-    ]
-  },
-  {
-    title: "Community",
-    description: "Join our growing community",
-    icon: MessageSquare,
-    link: "/community",
-    items: [
-      "Developer Forum",
-      "Knowledge Base",
-      "User Groups",
-      "Events & Webinars"
-    ]
-  }
+  { title: "Documentation", description: "How each part works", icon: BookOpen, link: "/docs", items: ["Getting started", "Using the tools", "Alerts and automation", "Common questions"] },
+  { title: "Blog", description: "Practical security advice", icon: FileText, link: "/blog", items: ["Everyday security habits", "Password security", "Spotting phishing"] },
+  { title: "Developers", description: "Connect your own systems", icon: Code, link: "/developer", items: ["API reference", "Webhooks", "Code examples"] },
+  { title: "Support", description: "Get help from a person", icon: MessageSquare, link: "/support", items: ["Contact form", "Support tickets", "System status"] },
 ];
 
 export default function Resources() {
@@ -59,7 +15,7 @@ export default function Resources() {
     <div className="min-h-screen bg-background">
       <Navbar />
       
-      <main className="container mx-auto px-4 py-16">
+      <main className="shell py-16">
         {/* Hero Section */}
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
@@ -71,7 +27,7 @@ export default function Resources() {
             Resources & Support
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Everything you need to succeed with CyberRest. From detailed documentation to community support.
+            Guides, articles, developer docs and support.
           </p>
         </motion.div>
 
@@ -131,10 +87,10 @@ export default function Resources() {
               Contact Support
             </a>
             <a
-              href="/community"
+              href="/docs"
               className="inline-flex items-center justify-center px-6 py-3 rounded-lg border border-border hover:border-primary/50 transition-colors"
             >
-              Join Community
+              Read the Docs
             </a>
           </div>
         </motion.div>

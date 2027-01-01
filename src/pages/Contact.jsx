@@ -1,4 +1,8 @@
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
+import { ErrorNote, Notice, useAction } from "../components/tool-kit";
+import { post } from "../lib/api";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { Mail, Phone, MapPin, Clock, Send } from "lucide-react";
@@ -31,11 +35,28 @@ const businessHours = [
 ];
 
 export default function Contact() {
+  const [params] = useSearchParams();
+  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", subject: params.get("subject") || "", message: "" });
+  const [sent, setSent] = useState(false);
+  const field = (id) => ({ id, value: form[id], required: true, onChange: (e) => setForm({ ...form, [id]: e.target.value }) });
+  const send = useAction(async (e) => {
+    e.preventDefault();
+    setSent(false);
+    await post("/contact", {
+      kind: "contact",
+      name: `${form.firstName} ${form.lastName}`,
+      email: form.email,
+      message: `Subject: ${form.subject}\n\n${form.message}`,
+    });
+    setSent(true);
+    setForm({ firstName: "", lastName: "", email: "", subject: "", message: "" });
+  });
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       
-      <main className="container mx-auto px-4 py-16">
+      <main className="shell py-16">
         {/* Hero Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -59,7 +80,9 @@ export default function Contact() {
             className="bg-card rounded-lg p-8 shadow-lg"
           >
             <h2 className="text-2xl font-semibold mb-6">Send us a message</h2>
-            <form className="space-y-6">
+            <form className="space-y-6" onSubmit={send.run}>
+              {sent && <Notice>Thank you. Your message was received.</Notice>}
+              <ErrorNote>{send.error}</ErrorNote>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label htmlFor="firstName" className="block text-sm font-medium mb-2">
@@ -67,7 +90,7 @@ export default function Contact() {
                   </label>
                   <input
                     type="text"
-                    id="firstName"
+                    {...field("firstName")}
                     className="w-full px-4 py-2 rounded-md border border-input bg-background"
                     placeholder="John"
                   />
@@ -78,7 +101,7 @@ export default function Contact() {
                   </label>
                   <input
                     type="text"
-                    id="lastName"
+                    {...field("lastName")}
                     className="w-full px-4 py-2 rounded-md border border-input bg-background"
                     placeholder="Doe"
                   />
@@ -90,7 +113,7 @@ export default function Contact() {
                 </label>
                 <input
                   type="email"
-                  id="email"
+                  {...field("email")}
                   className="w-full px-4 py-2 rounded-md border border-input bg-background"
                   placeholder="john@example.com"
                 />
@@ -101,7 +124,7 @@ export default function Contact() {
                 </label>
                 <input
                   type="text"
-                  id="subject"
+                  {...field("subject")}
                   className="w-full px-4 py-2 rounded-md border border-input bg-background"
                   placeholder="How can we help?"
                 />
@@ -111,7 +134,7 @@ export default function Contact() {
                   Message
                 </label>
                 <textarea
-                  id="message"
+                  {...field("message")}
                   rows={6}
                   className="w-full px-4 py-2 rounded-md border border-input bg-background"
                   placeholder="Tell us about your needs..."
@@ -119,6 +142,7 @@ export default function Contact() {
               </div>
               <button
                 type="submit"
+                disabled={send.busy}
                 className="w-full bg-primary text-primary-foreground hover:bg-primary/90 px-6 py-3 rounded-md flex items-center justify-center gap-2"
               >
                 <Send className="w-4 h-4" />

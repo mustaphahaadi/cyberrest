@@ -1,250 +1,91 @@
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card"
-import { Button } from "../../components/ui/button"
-import { Input } from "../../components/ui/input"
-import { Label } from "../../components/ui/label"
-import { Badge } from "../../components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs"
-import { motion } from "framer-motion"
-import { 
-  Plug, 
-  Key, 
-  CheckCircle, 
-  AlertTriangle, 
-  Copy,
-  Eye,
-  EyeOff,
-  Plus,
-  Trash2
-} from "lucide-react"
+import { Trash2 } from "lucide-react"
+import { CodeBlock, CopyButton, Empty, ErrorNote, Notice, Select, ToolHeader, useAction } from "@/components/tool-kit"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
+import { useAuth } from "@/contexts/AuthContext"
+import { del, patch, post, recordRun, useApi } from "@/lib/api"
+import { timeAgo } from "@/lib/format"
+
+const KINDS = { slack: "Slack", discord: "Discord", generic: "Your own server" }
+const VERIFY = `import crypto from "node:crypto"
+
+// rawBody must be the exact bytes you received
+const expected = "sha256=" + crypto.createHmac("sha256", SECRET).update(rawBody).digest("hex")
+const given = req.headers["x-cyberrest-signature"] ?? ""
+const ok = given.length === expected.length &&
+  crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected))`
 
 export default function ApiIntegrations() {
-  const [showApiKey, setShowApiKey] = useState(false)
-  const [apiKeys, setApiKeys] = useState([
-    {
-      id: 1,
-      name: "Production API",
-      key: "sk_live_1234567890abcdef",
-      created: "2024-01-15",
-      lastUsed: "2024-01-16",
-      status: "active"
-    },
-    {
-      id: 2,
-      name: "Development API",
-      key: "sk_test_abcdef1234567890",
-      created: "2024-01-10",
-      lastUsed: "2024-01-14",
-      status: "active"
-    }
-  ])
-
-  const integrations = [
-    {
-      name: "Slack",
-      description: "Get security alerts in Slack channels",
-      status: "connected",
-      icon: "💬"
-    },
-    {
-      name: "Microsoft Teams",
-      description: "Receive notifications in Teams",
-      status: "available",
-      icon: "👥"
-    },
-    {
-      name: "Jira",
-      description: "Create tickets for security issues",
-      status: "connected",
-      icon: "🎫"
-    },
-    {
-      name: "PagerDuty",
-      description: "Alert on-call teams for critical issues",
-      status: "available",
-      icon: "🚨"
-    }
-  ]
-
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text)
-  }
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case "connected": return "bg-green-100 text-green-800"
-      case "active": return "bg-blue-100 text-blue-800"
-      case "available": return "bg-gray-100 text-gray-800"
-      default: return "bg-gray-100 text-gray-800"
-    }
-  }
-
+  const { isAdmin } = useAuth()
+  const { data: hooks, error, reload } = useApi(isAdmin ? "/webhooks" : null)
+  const [form, setForm] = useState({ name: "", kind: "slack", url: "" })
+  const [secret, setSecret] = useState("")
+  const add = useAction(async (e) => {
+    e.preventDefault()
+    const { secret: next } = await post("/webhooks", form)
+    setSecret(form.kind === "generic" ? next : "")
+    setForm({ name: "", kind: form.kind, url: "" })
+    recordRun("api-integrations", `Connected ${KINDS[form.kind]}`)
+    await reload()
+  })
+  const act = useAction(async (fn) => {
+    await fn()
+    await reload()
+  })
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">API Integrations</h2>
-        <p className="text-muted-foreground">Manage API keys and third-party integrations</p>
-      </div>
-
-      <Tabs defaultValue="api-keys" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="api-keys">API Keys</TabsTrigger>
-          <TabsTrigger value="integrations">Integrations</TabsTrigger>
-          <TabsTrigger value="webhooks">Webhooks</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="api-keys" className="space-y-4">
+      <ToolHeader title="API Integrations">Send high and critical findings to Slack, Discord or your own server as they happen.</ToolHeader>
+      {!isAdmin ? <Notice tone="info">Integrations are managed by workspace admins.</Notice> : (
+        <>
           <Card>
-            <CardHeader>
-              <CardTitle>API Keys</CardTitle>
-              <CardDescription>Manage your API keys for programmatic access</CardDescription>
-            </CardHeader>
+            <CardHeader><CardTitle className="text-lg">Connect</CardTitle><CardDescription>In Slack or Discord, create an &quot;incoming webhook&quot; and paste its address.</CardDescription></CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {apiKeys.map((apiKey) => (
-                  <motion.div
-                    key={apiKey.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center justify-between p-4 border rounded-lg"
-                  >
-                    <div className="flex items-center gap-4">
-                      <Key className="h-5 w-5 text-muted-foreground" />
-                      <div>
-                        <h4 className="font-medium">{apiKey.name}</h4>
-                        <div className="flex items-center gap-2 mt-1">
-                          <code className="text-sm bg-muted px-2 py-1 rounded">
-                            {showApiKey ? apiKey.key : apiKey.key.replace(/./g, '•').slice(0, 20) + '...'}
-                          </code>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setShowApiKey(!showApiKey)}
-                          >
-                            {showApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => copyToClipboard(apiKey.key)}
-                          >
-                            <Copy className="h-4 w-4" />
-                          </Button>
-                        </div>
-                        <div className="flex gap-4 text-xs text-muted-foreground mt-1">
-                          <span>Created: {apiKey.created}</span>
-                          <span>Last used: {apiKey.lastUsed}</span>
-                        </div>
+              <form onSubmit={add.run} className="space-y-4">
+                <ErrorNote>{add.error}</ErrorNote>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2"><Label htmlFor="hook-name">Name</Label><Input id="hook-name" required placeholder="#security-alerts" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+                  <div className="space-y-2"><Label htmlFor="hook-kind">Send to</Label><Select id="hook-kind" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>{Object.entries(KINDS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></div>
+                </div>
+                <div className="space-y-2"><Label htmlFor="hook-url">Webhook URL</Label><Input id="hook-url" type="url" required placeholder="https://" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} /></div>
+                <Button type="submit" disabled={add.busy}>Connect</Button>
+              </form>
+            </CardContent>
+          </Card>
+          {secret && (
+            <Notice tone="warning">
+              <p className="mb-2">Copy this signing secret now. It is not shown again. Use it to check that messages really come from CyberRest.</p>
+              <div className="mb-3 flex items-center gap-2"><code className="break-all">{secret}</code><CopyButton text={secret} /></div>
+              <CodeBlock>{VERIFY}</CodeBlock>
+            </Notice>
+          )}
+          <Card>
+            <CardHeader><CardTitle className="text-lg">Connected</CardTitle></CardHeader>
+            <CardContent className="space-y-3">
+              <ErrorNote>{error || act.error}</ErrorNote>
+              {hooks?.length === 0 && <Empty>Nothing connected yet.</Empty>}
+              {hooks?.length > 0 && (
+                <ul className="divide-y divide-border">
+                  {hooks.map((h) => (
+                    <li key={h.id} className="flex flex-wrap items-center gap-3 py-3">
+                      <Switch checked={h.enabled} aria-label={`Enable ${h.name}`} onCheckedChange={(enabled) => act.run(() => patch(`/webhooks/${h.id}`, { enabled }))} />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm font-medium">{h.name}</div>
+                        <div className="text-xs text-muted-foreground">{KINDS[h.kind]} · {h.url}{h.lastTs ? ` · last sent ${timeAgo(h.lastTs).toLowerCase()}: ${h.lastStatus}` : " · nothing sent yet"}</div>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge className={getStatusColor(apiKey.status)}>
-                        {apiKey.status}
-                      </Badge>
-                      <Button variant="ghost" size="sm">
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </motion.div>
-                ))}
-                
-                <Button className="w-full">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Generate New API Key
-                </Button>
-              </div>
+                      <Button size="sm" variant="outline" disabled={act.busy} onClick={() => act.run(() => post(`/webhooks/${h.id}/test`))}>Send test</Button>
+                      <Button size="icon" variant="ghost" aria-label={`Remove ${h.name}`} onClick={() => window.confirm(`Remove ${h.name}?`) && act.run(() => del(`/webhooks/${h.id}`))}><Trash2 className="h-4 w-4" /></Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </CardContent>
           </Card>
-        </TabsContent>
-
-        <TabsContent value="integrations" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            {integrations.map((integration, index) => (
-              <motion.div
-                key={integration.name}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-3">
-                      <span className="text-2xl">{integration.icon}</span>
-                      {integration.name}
-                    </CardTitle>
-                    <CardDescription>{integration.description}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex items-center justify-between">
-                      <Badge className={getStatusColor(integration.status)}>
-                        {integration.status === "connected" ? (
-                          <CheckCircle className="h-3 w-3 mr-1" />
-                        ) : (
-                          <Plug className="h-3 w-3 mr-1" />
-                        )}
-                        {integration.status}
-                      </Badge>
-                      <Button 
-                        variant={integration.status === "connected" ? "outline" : "default"}
-                        size="sm"
-                      >
-                        {integration.status === "connected" ? "Configure" : "Connect"}
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </TabsContent>
-
-        <TabsContent value="webhooks" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Webhook Endpoints</CardTitle>
-              <CardDescription>Configure webhook URLs to receive security events</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="webhook-url">Webhook URL</Label>
-                  <Input
-                    id="webhook-url"
-                    placeholder="https://your-app.com/webhooks/cyberrest"
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label>Events to Subscribe</Label>
-                  <div className="grid gap-2 md:grid-cols-2">
-                    <label className="flex items-center space-x-2">
-                      <input type="checkbox" defaultChecked />
-                      <span className="text-sm">Security alerts</span>
-                    </label>
-                    <label className="flex items-center space-x-2">
-                      <input type="checkbox" defaultChecked />
-                      <span className="text-sm">Scan completed</span>
-                    </label>
-                    <label className="flex items-center space-x-2">
-                      <input type="checkbox" />
-                      <span className="text-sm">New vulnerabilities</span>
-                    </label>
-                    <label className="flex items-center space-x-2">
-                      <input type="checkbox" />
-                      <span className="text-sm">Compliance changes</span>
-                    </label>
-                  </div>
-                </div>
-
-                <Button>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Webhook
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+        </>
+      )}
     </div>
   )
 }

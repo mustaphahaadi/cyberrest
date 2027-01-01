@@ -1,6 +1,8 @@
+import Navbar from "../components/Navbar"
+import Footer from "../components/Footer"
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Shield, Lock, Search, AlertTriangle, Wifi, FileText, CheckSquare, Bell, Key, FileDigit, Globe, ShieldAlert, Scan } from "lucide-react";
+import { Shield, Lock, Wifi, CheckSquare, Bell, ShieldAlert } from "lucide-react";
 
 const solutions = [
   {
@@ -95,19 +97,22 @@ const itemVariants = {
 export default function Solutions() {
   return (
     <div className="min-h-screen bg-background">
+      <Navbar />
+      <main>
+    <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-slate-900 py-24">
-        <div className="container mx-auto px-4">
+      <section className="relative overflow-hidden border-y border-border bg-sidebar py-24">
+        <div className="shell">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             className="text-center max-w-3xl mx-auto"
           >
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
+            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
               Comprehensive Security Solutions
             </h1>
-            <p className="text-lg text-slate-300 mb-8">
+            <p className="text-lg text-muted-foreground mb-8">
               Protect your digital assets with our suite of advanced security solutions.
               From threat detection to compliance management, we've got you covered.
             </p>
@@ -120,7 +125,7 @@ export default function Solutions() {
               </Link>
               <Link
                 to="/pricing"
-                className="bg-slate-800 text-white px-6 py-3 rounded-lg hover:bg-slate-700 transition-colors"
+                className="border border-border bg-card px-6 py-3 rounded-lg hover:bg-accent transition-colors"
               >
                 View Pricing
               </Link>
@@ -131,14 +136,14 @@ export default function Solutions() {
 
       {/* Solutions Grid */}
       <section className="py-24">
-        <div className="container mx-auto px-4">
+        <div className="shell">
           <motion.div
             variants={containerVariants}
             initial="hidden"
             animate="visible"
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
           >
-            {solutions.map((solution, index) => (
+            {solutions.map((solution) => (
               <motion.div
                 key={solution.title}
                 variants={itemVariants}
@@ -166,18 +171,18 @@ export default function Solutions() {
       </section>
 
       {/* CTA Section */}
-      <section className="bg-slate-900 py-24">
-        <div className="container mx-auto px-4">
+      <section className="border-y border-border bg-sidebar py-24">
+        <div className="shell">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             className="text-center max-w-3xl mx-auto"
           >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
               Ready to Secure Your Digital Assets?
             </h2>
-            <p className="text-lg text-slate-300 mb-8">
+            <p className="text-lg text-muted-foreground mb-8">
               Join thousands of businesses that trust CyberRest for their security needs.
               Get started today and experience enterprise-grade security.
             </p>
@@ -190,6 +195,9 @@ export default function Solutions() {
           </motion.div>
         </div>
       </section>
+    </div>
+      </main>
+      <Footer />
     </div>
   );
 }

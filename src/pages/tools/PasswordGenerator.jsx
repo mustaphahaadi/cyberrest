@@ -2,29 +2,15 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { RefreshCw, Check, Copy } from "lucide-react"
+import { ToolHeader } from "@/components/tool-kit"
+import { recordRun } from "@/lib/api"
+import { characterSets, generatePassword } from "@/lib/security/passwords"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Slider } from "@/components/ui/slider"
-
-function getSecureRandomInt(max) {
-  if (max <= 0) return 0
-  const cryptoApi = globalThis.crypto
-  if (!cryptoApi?.getRandomValues) {
-    throw new Error("Cryptographically secure random generator is unavailable in this browser.")
-  }
-  const range = 0x100000000
-  const limit = Math.floor(range / max) * max
-  const buffer = new Uint32Array(1)
-  let value
-  do {
-    cryptoApi.getRandomValues(buffer)
-    value = buffer[0]
-  } while (value >= limit)
-  return value % max
-}
 
 export default function PasswordGenerator() {
   const [passwordLength, setPasswordLength] = useState(16)
@@ -37,43 +23,24 @@ export default function PasswordGenerator() {
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState("")
 
-  const buildCharset = useCallback(() => {
-    let charset = ""
-    if (includeLowercase) charset += "abcdefghijklmnopqrstuvwxyz"
-    if (includeUppercase) charset += "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-    if (includeNumbers) charset += "0123456789"
-    if (includeSymbols) charset += "!@#$%^&*()_+~`|}{[]:;?><,./-="
-
-    if (excludeSimilar) {
-      charset = charset.replace(/[il1Lo0O]/g, "")
-    }
-
-    if (charset === "") {
-      charset = excludeSimilar ? "abcdefghjkmnpqrstuvwxyz" : "abcdefghijklmnopqrstuvwxyz"
-    }
-
-    return charset
-  }, [includeLowercase, includeUppercase, includeNumbers, includeSymbols, excludeSimilar])
-
-  const generatePassword = useCallback(() => {
+  const regenerate = useCallback(() => {
     try {
       setError("")
-      const charset = buildCharset()
-      const chars = []
-      for (let i = 0; i < passwordLength; i++) {
-        chars.push(charset.charAt(getSecureRandomInt(charset.length)))
-      }
-      setPassword(chars.join(""))
-      setCopied(false)
+      setPassword(generatePassword({
+        length: passwordLength, lowercase: includeLowercase, uppercase: includeUppercase, numbers: includeNumbers, symbols: includeSymbols, excludeSimilar,
+      }))
     } catch (err) {
+      setPassword("")
       setError(err.message)
     }
-  }, [buildCharset, passwordLength])
+    setCopied(false)
+  }, [passwordLength, includeLowercase, includeUppercase, includeNumbers, includeSymbols, excludeSimilar])
 
   const copyToClipboard = async () => {
     if (!password) return
     try {
       await navigator.clipboard.writeText(password)
+      recordRun("password-generator", `Generated a ${passwordLength}-character password`)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
@@ -82,24 +49,26 @@ export default function PasswordGenerator() {
   }
 
   useEffect(() => {
-    generatePassword()
-  }, [generatePassword])
+    regenerate()
+  }, [regenerate])
 
-  const charsetSize = buildCharset().length
+  const charsetSize = characterSets({ lowercase: includeLowercase, uppercase: includeUppercase, numbers: includeNumbers, symbols: includeSymbols, excludeSimilar }).join("").length
   const entropyBits = Math.round(passwordLength * Math.log2(Math.max(charsetSize, 1)))
   const selectedTypes = [includeUppercase, includeLowercase, includeNumbers, includeSymbols].filter(Boolean).length
 
   const getPasswordStrength = () => {
-    if (entropyBits >= 96) return { text: "Very Strong", color: "text-green-500" }
-    if (entropyBits >= 64) return { text: "Strong", color: "text-emerald-500" }
-    if (entropyBits >= 48) return { text: "Moderate", color: "text-yellow-500" }
-    return { text: "Weak", color: "text-red-500" }
+    if (entropyBits >= 96) return { text: "Very Strong", color: "text-success" }
+    if (entropyBits >= 64) return { text: "Strong", color: "text-success" }
+    if (entropyBits >= 48) return { text: "Moderate", color: "text-warning" }
+    return { text: "Weak", color: "text-destructive" }
   }
 
   const strength = getPasswordStrength()
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="space-y-6">
+      <ToolHeader title="Password Generator" privacy="Passwords are made on this device and never saved.">Create a strong random password.</ToolHeader>
+      <div className="grid gap-6 md:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle>Secure Password Generator</CardTitle>
@@ -187,7 +156,7 @@ export default function PasswordGenerator() {
             </div>
           </div>
 
-          <Button onClick={generatePassword} className="w-full">
+          <Button onClick={regenerate} className="w-full">
             <RefreshCw className="mr-2 h-4 w-4" />
             Generate New Password
           </Button>
@@ -214,25 +183,25 @@ export default function PasswordGenerator() {
               className="absolute right-0 top-0 h-full"
               onClick={copyToClipboard}
             >
-              {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+              {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
             </Button>
           </div>
 
-          {error && <p className="text-sm text-red-500">{error}</p>}
+          {error && <p className="text-sm text-destructive">{error}</p>}
 
           <div className="bg-muted p-4 rounded-md">
             <div className="text-sm font-medium mb-2">Password Strength</div>
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span>Length</span>
-                <span className={passwordLength >= 12 ? "text-green-500" : "text-yellow-500"}>
+                <span className={passwordLength >= 12 ? "text-success" : "text-warning"}>
                   {passwordLength} characters
                 </span>
               </div>
 
               <div className="flex items-center justify-between text-sm">
                 <span>Character Types</span>
-                <span className={selectedTypes >= 3 ? "text-green-500" : "text-yellow-500"}>
+                <span className={selectedTypes >= 3 ? "text-success" : "text-warning"}>
                   {selectedTypes}/4
                 </span>
               </div>
@@ -255,6 +224,7 @@ export default function PasswordGenerator() {
           </Button>
         </CardContent>
       </Card>
+      </div>
     </div>
   )
 }

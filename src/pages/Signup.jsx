@@ -1,6 +1,7 @@
-import { useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { useEffect, useState } from "react"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
+import { useApi } from "../lib/api"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card"
 import { Button } from "../components/ui/button"
 import { Input } from "../components/ui/input"
@@ -8,6 +9,8 @@ import { Label } from "../components/ui/label"
 import { Alert, AlertDescription } from "../components/ui/alert"
 import { Shield, Eye, EyeOff, Mail, Lock, User, CheckCircle } from "lucide-react"
 import { motion } from "framer-motion"
+
+const MIN_PASSWORD_LENGTH = 8
 
 export default function Signup() {
   const [formData, setFormData] = useState({
@@ -22,6 +25,14 @@ export default function Signup() {
   const [step, setStep] = useState(1)
   const { register } = useAuth()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const inviteToken = params.get("invite")
+  const { data: invite, error: inviteError } = useApi(inviteToken ? `/invite/${encodeURIComponent(inviteToken)}` : null)
+  const { data: config } = useApi("/config")
+
+  useEffect(() => {
+    if (invite) setFormData((prev) => ({ ...prev, email: invite.email }))
+  }, [invite])
 
   const handleInputChange = (e) => {
     setFormData({
@@ -34,6 +45,11 @@ export default function Signup() {
     e.preventDefault()
     setError("")
 
+    if (formData.password.length < MIN_PASSWORD_LENGTH) {
+      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`)
+      return
+    }
+
     if (formData.password !== formData.confirmPassword) {
       setError("Passwords do not match")
       return
@@ -42,7 +58,7 @@ export default function Signup() {
     setLoading(true)
 
     try {
-      await register(formData.name, formData.email, formData.password)
+      await register(formData.name, formData.email, formData.password, inviteToken || undefined)
       setStep(2)
     } catch (err) {
       setError(err.message)
@@ -53,24 +69,24 @@ export default function Signup() {
 
   if (step === 2) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 to-slate-900 p-4">
+      <div className="obsidian-surface min-h-screen flex items-center justify-center p-5">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           className="w-full max-w-md"
         >
-          <Card className="bg-slate-800/50 border-slate-700">
+          <Card>
             <CardHeader className="text-center">
-              <div className="mx-auto w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mb-4">
-                <CheckCircle className="h-8 w-8 text-green-500" />
+              <div className="mx-auto w-16 h-16 bg-primary/15 rounded-full flex items-center justify-center mb-4">
+                <CheckCircle className="h-8 w-8 text-primary" />
               </div>
-              <CardTitle className="text-2xl text-white">Welcome to CyberRest!</CardTitle>
-              <CardDescription className="text-slate-400">
+              <CardTitle className="text-2xl text-foreground">Welcome to CyberRest!</CardTitle>
+              <CardDescription className="text-muted-foreground">
                 Your account has been created successfully.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Button onClick={() => navigate("/dashboard")} className="w-full bg-cyan-500 hover:bg-cyan-600">
+              <Button onClick={() => navigate("/dashboard")} className="w-full rounded-full">
                 Go to Dashboard
               </Button>
             </CardContent>
@@ -81,7 +97,7 @@ export default function Signup() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 to-slate-900 p-4">
+    <div className="obsidian-surface min-h-screen flex items-center justify-center p-5">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -89,32 +105,47 @@ export default function Signup() {
       >
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-4">
-            <Shield className="h-8 w-8 text-cyan-500" />
-            <span className="text-2xl font-bold text-white">CyberRest</span>
+            <Shield className="h-8 w-8 text-primary" />
+            <span className="font-display text-2xl font-bold text-foreground">CyberRest</span>
           </Link>
-          <h1 className="text-2xl font-bold text-white mb-2">Create your account</h1>
-          <p className="text-slate-400">Start protecting your digital life today</p>
+          <h1 className="font-display text-2xl font-bold text-foreground mb-2">Create your account</h1>
+          <p className="text-muted-foreground">Start protecting your digital life today</p>
         </div>
 
-        <Card className="bg-slate-800/50 border-slate-700">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-white">Sign Up</CardTitle>
-            <CardDescription className="text-slate-400">
+            <CardTitle>Sign Up</CardTitle>
+            <CardDescription className="text-muted-foreground">
               Create your free CyberRest account
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
+              {invite && (
+                <Alert>
+                  <AlertDescription>You were invited to join as {invite.role}.</AlertDescription>
+                </Alert>
+              )}
+              {inviteError && (
+                <Alert variant="destructive">
+                  <AlertDescription>{inviteError}</AlertDescription>
+                </Alert>
+              )}
+              {config && !config.openSignup && !inviteToken && (
+                <Alert>
+                  <AlertDescription>Sign-up is by invitation. Ask a workspace admin for a link.</AlertDescription>
+                </Alert>
+              )}
               {error && (
-                <Alert className="border-red-500/50 bg-red-500/10">
-                  <AlertDescription className="text-red-400">{error}</AlertDescription>
+                <Alert variant="destructive">
+                  <AlertDescription>{error}</AlertDescription>
                 </Alert>
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="name" className="text-white">Full Name</Label>
+                <Label htmlFor="name">Full Name</Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="name"
                     name="name"
@@ -122,47 +153,53 @@ export default function Signup() {
                     value={formData.name}
                     onChange={handleInputChange}
                     placeholder="Enter your full name"
-                    className="pl-10 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400"
+                    autoComplete="name"
+                    className="pl-10"
                     required
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-white">Email</Label>
+                <Label htmlFor="email">Email</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="email"
                     name="email"
                     type="email"
                     value={formData.email}
+                    readOnly={Boolean(invite)}
                     onChange={handleInputChange}
-                    placeholder="Enter your email"
-                    className="pl-10 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400"
+                    placeholder="name@company.com"
+                    autoComplete="email"
+                    className="pl-10"
                     required
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-white">Password</Label>
+                <Label htmlFor="password">Password</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="password"
                     name="password"
                     type={showPassword ? "text" : "password"}
                     value={formData.password}
                     onChange={handleInputChange}
-                    placeholder="Create a password"
-                    className="pl-10 pr-10 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400"
+                    placeholder="At least 8 characters"
+                    autoComplete="new-password"
+                    minLength={MIN_PASSWORD_LENGTH}
+                    className="pl-10 pr-10"
                     required
                   />
                   <button
                     type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 text-slate-400 hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -170,9 +207,9 @@ export default function Signup() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword" className="text-white">Confirm Password</Label>
+                <Label htmlFor="confirmPassword">Confirm Password</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="confirmPassword"
                     name="confirmPassword"
@@ -180,35 +217,36 @@ export default function Signup() {
                     value={formData.confirmPassword}
                     onChange={handleInputChange}
                     placeholder="Confirm your password"
-                    className="pl-10 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400"
+                    autoComplete="new-password"
+                    className="pl-10"
                     required
                   />
                 </div>
               </div>
 
-              <div className="flex items-start space-x-2">
-                <input type="checkbox" required className="mt-1 rounded border-slate-600" />
-                <span className="text-xs text-slate-300">
+              <label className="flex items-start space-x-2">
+                <input type="checkbox" required className="mt-1 rounded border-border accent-primary" />
+                <span className="text-xs text-muted-foreground">
                   I agree to the{" "}
-                  <Link to="/terms" className="text-cyan-400 hover:text-cyan-300">Terms of Service</Link>
+                  <Link to="/terms" className="text-primary hover:underline">Terms of Service</Link>
                   {" "}and{" "}
-                  <Link to="/privacy-policy" className="text-cyan-400 hover:text-cyan-300">Privacy Policy</Link>
+                  <Link to="/privacy-policy" className="text-primary hover:underline">Privacy Policy</Link>
                 </span>
-              </div>
+              </label>
 
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-cyan-500 hover:bg-cyan-600 text-white"
+                className="w-full rounded-full"
               >
                 {loading ? "Creating account..." : "Create Account"}
               </Button>
             </form>
 
             <div className="mt-6 text-center">
-              <p className="text-slate-400">
+              <p className="text-muted-foreground">
                 Already have an account?{" "}
-                <Link to="/login" className="text-cyan-400 hover:text-cyan-300 font-medium">
+                <Link to="/login" className="text-primary hover:underline font-medium">
                   Sign in
                 </Link>
               </p>

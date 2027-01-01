@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -18,9 +19,10 @@ const supportChannels = [
   },
   {
     icon: MessageCircle,
-    title: "Live Chat",
-    description: "Chat with our support team in real-time.",
-    value: "Available 24/7",
+    title: "Support Tickets",
+    description: "Signed in? Your workspace admins can help.",
+    value: "Open a ticket",
+    to: "/dashboard/support",
   },
   {
     icon: Clock,
@@ -37,7 +39,7 @@ const faqs = [
   },
   {
     question: "Where can I find the API documentation?",
-    answer: "Visit the Resources page and click on Documentation.",
+    answer: "Open the API reference from the Developers page.",
   },
   {
     question: "How do I contact support?",
@@ -49,7 +51,7 @@ export default function SupportPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <main className="container mx-auto px-4 py-16">
+      <main className="shell py-16">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -58,7 +60,7 @@ export default function SupportPage() {
         >
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Support</h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Need help? Our team is here for you 24/7. Choose a support channel or browse our FAQs below.
+            Need help? Choose a support channel or browse our FAQs below.
           </p>
         </motion.div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
@@ -73,7 +75,7 @@ export default function SupportPage() {
               <channel.icon className="w-8 h-8 mx-auto text-primary mb-4" />
               <h3 className="text-xl font-semibold mb-2">{channel.title}</h3>
               <p className="text-muted-foreground mb-2">{channel.description}</p>
-              <div className="font-mono text-primary">{channel.value}</div>
+              <div className="font-mono text-primary">{channel.to ? <Link className="underline" to={channel.to}>{channel.value}</Link> : channel.value}</div>
             </motion.div>
           ))}
         </div>
