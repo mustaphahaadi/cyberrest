@@ -11,6 +11,8 @@ export function useAuth() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [plan, setPlan] = useState("free")
+  const [workspace, setWorkspace] = useState(null)
+  const [limits, setLimits] = useState(null)
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
 
@@ -19,6 +21,8 @@ export function AuthProvider({ children }) {
       const me = await api("/me")
       setUser(me.user)
       setPlan(me.plan)
+      setWorkspace(me.workspace)
+      setLimits(me.limits)
     } catch (err) {
       if (err.status === 401) setUser(null)
     } finally {
@@ -49,19 +53,21 @@ export function AuthProvider({ children }) {
     return {
       user,
       plan,
+      workspace,
+      limits,
       loading,
       refresh,
       setUser,
       isAdmin: user?.role === "admin",
       login: (email, password, code) => signIn("/auth/login", { email, password, code }),
-      register: (name, email, password, invite) => signIn("/auth/register", { name, email, password, invite }),
+      register: (details) => signIn("/auth/register", details),
       logout: async () => {
         await post("/auth/logout").catch(() => {})
         setUser(null)
         navigate("/login")
       },
     }
-  }, [user, plan, loading, refresh, navigate])
+  }, [user, plan, workspace, limits, loading, refresh, navigate])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

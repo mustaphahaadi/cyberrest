@@ -3,7 +3,7 @@ export function cleanDomain(input) {
   return /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/.test(host) ? host : null
 }
 
-export async function lookup(name, type) {
+async function lookup(name, type) {
   const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`, { headers: { accept: "application/dns-json" } })
   if (!res.ok) throw new Error(`DNS lookup failed (${res.status})`)
   const data = await res.json()

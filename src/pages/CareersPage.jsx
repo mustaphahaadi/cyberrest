@@ -1,7 +1,6 @@
 import Navbar from "../components/Navbar"
 import Footer from "../components/Footer"
 import { Link } from "react-router-dom"
-import React from 'react';
 import { Container } from '../components/ui/container';
 import { Button } from '../components/ui/button';
 

@@ -57,6 +57,9 @@ const VpnManager = lazy(() => import("./pages/tools/VpnManager"));
 const FirewallTool = lazy(() => import("./pages/tools/FirewallTool"));
 const MalwareScanner = lazy(() => import("./pages/tools/MalwareScanner"));
 const SecurityAudit = lazy(() => import("./pages/tools/SecurityAudit"));
+const TermsPage = lazy(() => import("./pages/TermsPage"));
+const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
+const Platform = lazy(() => import("./pages/dashboard/Platform"));
 const ComplianceChecker = lazy(() => import("./pages/tools/ComplianceChecker"));
 const DarkWebMonitor = lazy(() => import("./pages/tools/DarkWebMonitor"));
 const DeviceSecurityScanner = lazy(() => import("./pages/tools/DeviceSecurityScanner"));
@@ -115,6 +118,7 @@ function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/verify-email" element={<VerifyEmail />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/support" element={<SupportPage />} />
             <Route path="/about" element={<AboutPage />} />
@@ -122,6 +126,7 @@ function App() {
             <Route path="/pricing" element={<PricingPage />} />
             <Route path="/careers" element={<CareersPage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
             <Route path="/policies" element={<PoliciesPage />} />
             <Route path="/docs" element={<DocsPage />} />
             <Route path="/docs/:id" element={<DocsPage />} />
@@ -139,6 +144,7 @@ function App() {
             <Route path="/dashboard/settings" element={<DashboardWrapper><Settings /></DashboardWrapper>} />
             <Route path="/dashboard/subscription" element={<DashboardWrapper><Subscription /></DashboardWrapper>} />
             <Route path="/dashboard/support" element={<DashboardWrapper><Support /></DashboardWrapper>} />
+            <Route path="/dashboard/platform" element={<DashboardWrapper><Platform /></DashboardWrapper>} />
             <Route path="/dashboard/team" element={<DashboardWrapper><TeamManagement /></DashboardWrapper>} />
             <Route path="/dashboard/usage" element={<DashboardWrapper><Usage /></DashboardWrapper>} />
             <Route path="/dashboard/tools" element={<DashboardWrapper><ToolsPage /></DashboardWrapper>} />
@@ -167,7 +173,6 @@ function App() {
             
             {/* Redirects for legacy / aliased URLs still linked around the app */}
             <Route path="/register" element={<Navigate to="/signup" replace />} />
-            <Route path="/terms" element={<Navigate to="/policies" replace />} />
             <Route path="/tools" element={<Navigate to="/dashboard/tools" replace />} />
             <Route path="/tools/:toolId" element={<LegacyToolRedirect />} />
             <Route path="/dashboard/api-integrations" element={<Navigate to="/dashboard/tools/api-integrations" replace />} />

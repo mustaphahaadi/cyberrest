@@ -52,7 +52,7 @@ function DomainAudit() {
 }
 
 function PortScan() {
-  const { user } = useAuth()
+  const { user, workspace } = useAuth()
   const { data: config } = useApi("/config")
   const [host, setHost] = useState("127.0.0.1")
   const [result, setResult] = useState(null)
@@ -65,6 +65,7 @@ function PortScan() {
     recordRun("network-scanner", `${next.host}: ${open.length} open ports`, { severity: open.some((p) => RISKY[p.port]) ? "medium" : "info" })
   })
   if (config && !config.lanScan) return <Notice tone="info">Port scanning is off on this server. An operator can turn it on with <code>ENABLE_LAN_SCAN=1</code>.</Notice>
+  if (workspace && !workspace.canScan) return <Notice tone="info">Port scans run from the CyberRest server, so only the team that runs it can use them. The other checks on this page work for everyone.</Notice>
   if (user.role === "viewer") return <Notice tone="info">Port scanning needs the analyst role. Ask a workspace admin.</Notice>
   const open = result?.ports.filter((p) => p.state === "open") || []
   const blocked = result?.ports.filter((p) => p.state === "filtered").length || 0

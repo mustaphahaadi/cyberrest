@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { Bell, Key, Monitor, Shield, Trash2, User } from "lucide-react"
+import { Bell, Database, Key, Monitor, Shield, Trash2, User } from "lucide-react"
 import MfaSetup from "../../components/MfaSetup"
 import { CopyButton, Empty, ErrorNote, Notice, ToolHeader, useAction } from "../../components/tool-kit"
 import { Badge } from "../../components/ui/badge"
@@ -11,8 +11,8 @@ import { Label } from "../../components/ui/label"
 import { Switch } from "../../components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs"
 import { useAuth } from "../../contexts/AuthContext"
-import { del, patch, post, useApi, usePref } from "../../lib/api"
-import { describeAgent, formatDate, timeAgo } from "../../lib/format"
+import { api, del, patch, post, useApi, usePref } from "../../lib/api"
+import { describeAgent, downloadFile, formatDate, timeAgo } from "../../lib/format"
 
 const Section = ({ title, description, children }) => (
   <Card><CardHeader><CardTitle className="text-lg">{title}</CardTitle>{description && <CardDescription>{description}</CardDescription>}</CardHeader><CardContent>{children}</CardContent></Card>
@@ -150,6 +150,63 @@ function ApiKeys() {
   )
 }
 
+function DeleteForm({ path, label, confirmName, warning }) {
+  const { setUser } = useAuth()
+  const [open, setOpen] = useState(false)
+  const [form, setForm] = useState({ password: "", name: "" })
+  const remove = useAction(async (e) => {
+    e.preventDefault()
+    await post(path, form)
+    setUser(null)
+  })
+  const id = path.replaceAll("/", "-")
+  if (!open) return <Button variant="outline" className="text-destructive" onClick={() => setOpen(true)}>{label}</Button>
+  return (
+    <form onSubmit={remove.run} className="max-w-lg space-y-4">
+      <ErrorNote>{remove.error}</ErrorNote>
+      <p className="text-sm">{warning}</p>
+      {confirmName && <div className="space-y-2"><Label htmlFor={`name${id}`}>Type &quot;{confirmName}&quot; to confirm</Label><Input id={`name${id}`} required autoComplete="off" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>}
+      <div className="space-y-2"><Label htmlFor={`password${id}`}>Your password</Label><Input id={`password${id}`} type="password" required autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
+      <div className="flex gap-2"><Button type="submit" variant="destructive" disabled={remove.busy}>Delete permanently</Button><Button type="button" variant="outline" onClick={() => setOpen(false)}>Keep it</Button></div>
+    </form>
+  )
+}
+
+function YourData() {
+  const { isAdmin, workspace, refresh } = useAuth()
+  const [name, setName] = useState(workspace?.name || "")
+  const rename = useAction(async (e) => {
+    e.preventDefault()
+    await patch("/workspace", { name })
+    await refresh()
+  })
+  const download = useAction(async (path, file) => downloadFile(file, JSON.stringify(await api(path), null, 2), "application/json"))
+  return (
+    <>
+      <ErrorNote>{download.error}</ErrorNote>
+      <Section title="Download your data" description="Your details, activity, saved items and tickets in one JSON file. Vaults stay encrypted.">
+        <Button variant="outline" disabled={download.busy} onClick={() => download.run("/me/export", "cyberrest-my-data.json")}>Download my data</Button>
+      </Section>
+      <Section title="Delete your account" description="Removes your account and everything you saved. The workspace's audit log keeps its record of your actions.">
+        <DeleteForm path="/me/delete" label="Delete my account" warning="This cannot be undone." />
+      </Section>
+      {isAdmin && workspace && (
+        <>
+          <Section title="Workspace name">
+            <form onSubmit={rename.run} className="max-w-lg space-y-3"><ErrorNote>{rename.error}</ErrorNote><div className="flex flex-col gap-2 sm:flex-row"><Input aria-label="Workspace name" required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} /><Button type="submit" disabled={rename.busy || name.trim() === workspace.name}>Rename</Button></div></form>
+          </Section>
+          <Section title="Download workspace data" description="Members, their activity and tickets, policies and the audit log. Members' personal vaults are not included.">
+            <Button variant="outline" disabled={download.busy} onClick={() => download.run("/workspace/export", "cyberrest-workspace.json")}>Download workspace data</Button>
+          </Section>
+          <Section title="Delete the workspace" description="Removes every member's account and all data, and ends any paid plan at once without a refund.">
+            <DeleteForm path="/workspace/delete" label="Delete workspace" confirmName={workspace.name} warning="Every member loses access immediately. This cannot be undone." />
+          </Section>
+        </>
+      )}
+    </>
+  )
+}
+
 export default function Settings() {
   const { user } = useAuth()
   const [params, setParams] = useSearchParams()
@@ -164,12 +221,13 @@ export default function Settings() {
       <ToolHeader title="Settings">Your account, security, alerts and API keys.</ToolHeader>
       <Tabs value={params.get("tab") || "account"} onValueChange={(tab) => setParams({ tab }, { replace: true })}>
         <TabsList className="h-auto w-fit max-w-full flex-wrap">
-          {[["account", "Account", User], ["security", "Security", Shield], ["notifications", "Alerts", Bell], ["api-keys", "API keys", Key]].map(([v, l, Icon]) => <TabsTrigger key={v} value={v} className="gap-1.5"><Icon className="h-3.5 w-3.5" /> {l}</TabsTrigger>)}
+          {[["account", "Account", User], ["security", "Security", Shield], ["notifications", "Alerts", Bell], ["api-keys", "API keys", Key], ["data", "Your data", Database]].map(([v, l, Icon]) => <TabsTrigger key={v} value={v} className="gap-1.5"><Icon className="h-3.5 w-3.5" /> {l}</TabsTrigger>)}
         </TabsList>
         <TabsContent value="account"><Account /></TabsContent>
         <TabsContent value="security" className="space-y-6"><Section title="Two-factor sign-in"><MfaSetup /></Section><Password /><Sessions /></TabsContent>
         <TabsContent value="notifications"><Notifications /></TabsContent>
         <TabsContent value="api-keys"><ApiKeys /></TabsContent>
+        <TabsContent value="data" className="space-y-6"><YourData /></TabsContent>
       </Tabs>
     </div>
   )

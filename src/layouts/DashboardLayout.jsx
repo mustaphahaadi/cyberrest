@@ -1,6 +1,4 @@
-"use client"
-
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import MainSidebar from "../components/MainSidebar"
@@ -9,7 +7,8 @@ import { Separator } from "../components/ui/separator"
 import { ModeToggle } from "../components/ModeToggle"
 import { Button } from "../components/ui/button"
 import { Bell, ChevronRight, Grid, ShieldCheck } from "lucide-react"
-import { useApi } from "../lib/api"
+import { post, useApi } from "../lib/api"
+import { useAction } from "../components/tool-kit"
 import { getToolByPath } from "../data/tools"
 
 const ROUTE_TITLES = {
@@ -17,11 +16,26 @@ const ROUTE_TITLES = {
   "/dashboard/tools": { section: "Overview", title: "All Security Tools" },
   "/dashboard/analytics": { section: "Overview", title: "Analytics" },
   "/dashboard/admin": { section: "Workspace", title: "Admin Console" },
+  "/dashboard/platform": { section: "Platform", title: "Customers" },
   "/dashboard/team": { section: "Workspace", title: "Team" },
   "/dashboard/usage": { section: "Workspace", title: "Usage" },
   "/dashboard/subscription": { section: "Workspace", title: "Billing & Plans" },
   "/dashboard/settings": { section: "Workspace", title: "Settings" },
   "/dashboard/support": { section: "Workspace", title: "Support Desk" },
+}
+
+function VerifyBanner({ email }) {
+  const [sent, setSent] = useState(false)
+  const resend = useAction(async () => {
+    await post("/me/verification")
+    setSent(true)
+  })
+  return (
+    <div role="status" className="mb-6 flex flex-col gap-3 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <span>{resend.error || (sent ? `A new link is on its way to ${email}.` : `Confirm your email to invite people, create API keys and upgrade. We sent a link to ${email}.`)}</span>
+      {!sent && <Button size="sm" variant="outline" disabled={resend.busy} onClick={() => resend.run()}>Send it again</Button>}
+    </div>
+  )
 }
 
 export default function DashboardLayout({ children }) {
@@ -126,6 +140,7 @@ export default function DashboardLayout({ children }) {
 
           {/* Main Workspace Canvas */}
           <main className="shell-app flex-1 py-6 md:py-8 lg:py-10">
+            {user.mustVerifyEmail && <VerifyBanner email={user.email} />}
             {children}
           </main>
         </SidebarInset>

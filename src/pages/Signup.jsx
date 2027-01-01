@@ -8,7 +8,7 @@ import { Button } from "../components/ui/button"
 import { Input } from "../components/ui/input"
 import { Label } from "../components/ui/label"
 import { Alert, AlertDescription } from "../components/ui/alert"
-import { Eye, EyeOff, Mail, Lock, User, CheckCircle } from "lucide-react"
+import { Eye, EyeOff, Building2, Mail, Lock, User, CheckCircle } from "lucide-react"
 import { motion } from "framer-motion"
 
 const MIN_PASSWORD_LENGTH = 8
@@ -16,6 +16,7 @@ const MIN_PASSWORD_LENGTH = 8
 export default function Signup() {
   const [formData, setFormData] = useState({
     name: "",
+    workspace: "",
     email: "",
     password: "",
     confirmPassword: ""
@@ -24,7 +25,7 @@ export default function Signup() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [step, setStep] = useState(1)
-  const { register } = useAuth()
+  const { register, user } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const inviteToken = params.get("invite")
@@ -59,7 +60,12 @@ export default function Signup() {
     setLoading(true)
 
     try {
-      await register(formData.name, formData.email, formData.password, inviteToken || undefined)
+      await register({
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+        ...(inviteToken ? { invite: inviteToken } : { workspace: formData.workspace }),
+      })
       setStep(2)
     } catch (err) {
       setError(err.message)
@@ -83,7 +89,9 @@ export default function Signup() {
               </div>
               <CardTitle className="text-2xl text-foreground">Welcome to CyberRest!</CardTitle>
               <CardDescription className="text-muted-foreground">
-                Your account has been created successfully.
+                {user?.mustVerifyEmail
+                  ? `We sent a link to ${user.email}. Open it to confirm your address.`
+                  : "Your account is ready."}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -124,7 +132,7 @@ export default function Signup() {
             <form onSubmit={handleSubmit} className="space-y-4">
               {invite && (
                 <Alert>
-                  <AlertDescription>You were invited to join as {invite.role}.</AlertDescription>
+                  <AlertDescription>You were invited to {invite.workspace}. You will join as {invite.role}.</AlertDescription>
                 </Alert>
               )}
               {inviteError && (
@@ -160,6 +168,26 @@ export default function Signup() {
                   />
                 </div>
               </div>
+
+              {!inviteToken && (
+                <div className="space-y-2">
+                  <Label htmlFor="workspace">Company or team (optional)</Label>
+                  <div className="relative">
+                    <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="workspace"
+                      name="workspace"
+                      type="text"
+                      maxLength={120}
+                      value={formData.workspace}
+                      onChange={handleInputChange}
+                      placeholder="Names your workspace"
+                      autoComplete="organization"
+                      className="pl-10"
+                    />
+                  </div>
+                </div>
+              )}
 
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>

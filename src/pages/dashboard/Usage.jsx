@@ -4,11 +4,13 @@ import { BarChart, BarList } from "../../components/charts"
 import { Empty, ErrorNote, Select, SeverityBadge, Stat, ToolHeader } from "../../components/tool-kit"
 import { Button } from "../../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card"
+import { useAuth } from "../../contexts/AuthContext"
 import { api, useApi } from "../../lib/api"
 import { fillDays, toolTitle } from "../../lib/activity"
 import { downloadFile, formatDateTime, toCsv } from "../../lib/format"
 
 export default function Usage() {
+  const { limits } = useAuth()
   const [days, setDays] = useState(7)
   const { data, error } = useApi(`/stats?days=${days}`)
   const { data: events } = useApi("/events?limit=25")
@@ -30,7 +32,7 @@ export default function Usage() {
           <Select aria-label="Period" className="h-9 w-36" value={days} onChange={(e) => setDays(Number(e.target.value))}><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option></Select>
           <Button variant="outline" size="sm" className="gap-1.5" onClick={exportCsv}><Download className="h-3.5 w-3.5" /> Export latest 200</Button>
         </div>
-      }>A record of every check that was run. There are no usage limits.</ToolHeader>
+      }>A record of every check that was run. {limits?.historyDays ? `Your plan shows the last ${limits.historyDays} days.` : ""}</ToolHeader>
       <ErrorNote>{error || exportError}</ErrorNote>
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label="Checks run" value={data?.total ?? "—"} />

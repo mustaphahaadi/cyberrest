@@ -1,4 +1,3 @@
-import React from 'react';
 
 export function Container({ children, className = "" }) {
   return (
@@ -8,4 +7,3 @@ export function Container({ children, className = "" }) {
   );
 }
 
-export default Container; 

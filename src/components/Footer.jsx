@@ -35,6 +35,7 @@ const Footer = () => {
     ],
     legal: [
       { name: "Privacy Policy", href: "/privacy-policy" },
+      { name: "Terms of Service", href: "/terms" },
       { name: "Policies", href: "/policies" },
       { name: "Products", href: "/products" },
       { name: "Resources", href: "/resources" },

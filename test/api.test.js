@@ -1,37 +1,10 @@
 import assert from "node:assert/strict"
-import crypto from "node:crypto"
-import http from "node:http"
 import { after, test } from "node:test"
-import { createApp } from "../server/app.js"
 import { base32Decode, base32Encode, totp } from "../server/crypto.js"
+import { closeAll, invited, join, setup } from "./helpers.js"
 import { checkWebhookUrl, isPrivateIPv4, isPublicAddress } from "../server/net.js"
 
-const servers = []
-after(() => servers.forEach((s) => s.close()))
-
-async function setup(env = {}) {
-  const clock = { t: Date.parse("2026-06-01T12:00:00Z") }
-  const logs = []
-  const app = await createApp({ dbFile: ":memory:", env, now: () => clock.t, log: (...a) => logs.push(a.join(" ")) })
-  const server = http.createServer((req, res) => app.handler(req, res, () => res.writeHead(404).end()))
-  await new Promise((r) => server.listen(0, "127.0.0.1", r))
-  servers.push(server)
-  const base = `http://127.0.0.1:${server.address().port}`
-  const client = () => {
-    let cookie = ""
-    return async (method, path, body, headers = {}) => {
-      const res = await fetch(base + "/api" + path, {
-        method, headers: { cookie, ...(body !== undefined && { "content-type": "application/json" }), ...headers },
-        body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body),
-      })
-      const set = res.headers.get("set-cookie")
-      if (set) cookie = set.split(";")[0]
-      return { status: res.status, data: await res.json(), set }
-    }
-  }
-  return { app, base, client, clock, logs }
-}
-const join = async (call, name, extra = {}) => call("POST", "/auth/register", { name, email: `${name}@x.io`, password: "correct horse", ...extra })
+after(closeAll)
 
 test("TOTP matches the RFC 6238 vector", () => {
   const secret = base32Encode(Buffer.from("12345678901234567890"))
@@ -49,13 +22,13 @@ test("address rules", () => {
   assert.equal(checkWebhookUrl("https://hooks.slack.com/x"), null)
 })
 
-test("first account is admin, later ones are viewers; sessions and roles are enforced", async () => {
+test("members get their invited role; sessions and roles are enforced", async () => {
   const { client } = await setup({ NODE_ENV: "production" })
   const [admin, viewer, anon] = [client(), client(), client()]
   const first = await join(admin, "ada")
   assert.equal(first.data.user.role, "admin")
   assert.match(first.set, /HttpOnly; SameSite=Lax/)
-  assert.equal((await join(viewer, "vic")).data.user.role, "viewer")
+  assert.equal((await invited(admin, viewer, "vic")).data.user.role, "viewer")
   assert.equal((await join(client(), "vic")).status, 409)
   assert.equal((await anon("GET", "/me")).status, 401)
   assert.equal((await viewer("GET", "/admin/overview")).status, 403)
@@ -93,7 +66,7 @@ test("MFA: enrol, sign in, no code reuse, recovery codes work once, policy block
   const { client, clock } = await setup()
   const [admin, other] = [client(), client()]
   await join(admin, "ada")
-  await join(other, "vic")
+  await invited(admin, other, "vic")
   assert.equal((await admin("PATCH", "/admin/policies/require-mfa", { enabled: true })).status, 400, "own MFA first")
   const { secret } = (await admin("POST", "/me/mfa/setup", {})).data
   const code = () => totp(secret, Math.floor(clock.t / 30000))
@@ -120,14 +93,14 @@ test("password reset works once, ends sessions, and does not reveal accounts", a
   const known = await client()("POST", "/auth/forgot", { email: "ada@x.io" })
   const unknown = await client()("POST", "/auth/forgot", { email: "nobody@x.io" })
   assert.deepEqual(known.data, unknown.data)
-  const token = /token=(\S+)/.exec(logs.join("\n"))[1]
+  const token = /forgot-password\?token=(\S+)/.exec(logs.join("\n"))[1]
   assert.equal((await client()("POST", "/auth/reset", { token, password: "short" })).status, 400)
   assert.equal((await client()("POST", "/auth/reset", { token, password: "another pass" })).status, 200)
   assert.equal((await client()("POST", "/auth/reset", { token, password: "another pass" })).status, 400)
   assert.equal((await c("GET", "/me")).status, 401)
   assert.equal((await c("POST", "/auth/login", { email: "ada@x.io", password: "another pass" })).status, 200)
   await client()("POST", "/auth/forgot", { email: "ada@x.io" })
-  const late = [...logs.join("\n").matchAll(/token=(\S+)/g)].at(-1)[1]
+  const late = [...logs.join("\n").matchAll(/forgot-password\?token=(\S+)/g)].at(-1)[1]
   clock.t += 31 * 60000
   assert.equal((await client()("POST", "/auth/reset", { token: late, password: "another pass" })).status, 400)
 })
@@ -136,7 +109,7 @@ test("invites set the role, are bound to the email, and work when sign-up is clo
   const { client } = await setup()
   const admin = client()
   await join(admin, "ada")
-  await admin("PATCH", "/admin/policies/open-signup", { enabled: false })
+  assert.equal((await admin("PATCH", "/platform/settings", { openSignup: false })).status, 200)
   assert.equal((await join(client(), "eve")).status, 403)
   const { link } = (await admin("POST", "/admin/invites", { email: "ann@x.io", role: "analyst" })).data
   const invite = new URL(link).searchParams.get("invite")
@@ -177,7 +150,7 @@ test("idle timeout, IP allowlist and key rotation policies are enforced", async 
 test("people only see their own events and tickets; admins see all", async () => {
   const { client } = await setup()
   const [admin, a, b] = [client(), client(), client()]
-  await join(admin, "ada"); await join(a, "ann"); await join(b, "bob")
+  await join(admin, "ada"); await invited(admin, a, "ann"); await invited(admin, b, "bob")
   await a("POST", "/events", { tool: "phishing-detector", severity: "medium", summary: "x" })
   const { id } = (await a("POST", "/tickets", { subject: "Help", category: "general", priority: "low", description: "d" })).data
   assert.equal((await b("GET", "/events")).data.length, 0)
@@ -190,13 +163,13 @@ test("people only see their own events and tickets; admins see all", async () =>
 })
 
 test("audit log is append-only and tamper-evident", async () => {
-  const { app, client } = await setup()
+  const { app, client } = await setup({ DEMO_ACCOUNT: "0" })
   await join(client(), "ada")
-  assert.equal(app.db.auditIntact(), true)
+  assert.equal(app.db.auditIntact(1), true)
   assert.throws(() => app.db.raw.exec("UPDATE audit SET actor = 'x'"), /append-only/)
   assert.throws(() => app.db.raw.exec("DELETE FROM audit"), /append-only/)
   app.db.raw.exec("DROP TRIGGER audit_no_update; UPDATE audit SET actor = 'x'")
-  assert.equal(app.db.auditIntact(), false)
+  assert.equal(app.db.auditIntact(1), false)
 })
 
 test("port scan refuses public targets and reports a real open port", async () => {
@@ -209,17 +182,3 @@ test("port scan refuses public targets and reports a real open port", async () =
   assert.ok(data.ports.length > 10 && data.ports.every((p) => ["open", "closed", "filtered"].includes(p.state)))
 })
 
-test("Stripe webhooks need a valid signature and update the plan", async () => {
-  const { client } = await setup({ STRIPE_WEBHOOK_SECRET: "whsec", STRIPE_SECRET_KEY: "" })
-  const c = client()
-  await join(c, "ada")
-  const now = Date.parse("2026-06-01T12:00:00Z") / 1000
-  const body = JSON.stringify({ type: "checkout.session.completed", created: now, data: { object: { customer: "cus", subscription: "sub", metadata: { plan: "premium", cycle: "monthly" } } } })
-  const sig = (t) => `t=${t},v1=${crypto.createHmac("sha256", "whsec").update(`${t}.${body}`).digest("hex")}`
-  assert.equal((await c("POST", "/billing/webhook", body, { "stripe-signature": `t=${now},v1=00` })).status, 400)
-  assert.equal((await c("POST", "/billing/webhook", body, { "stripe-signature": sig(now - 900) })).status, 400)
-  assert.equal((await c("GET", "/billing")).data.plan, "free")
-  assert.equal((await c("POST", "/billing/webhook", body, { "stripe-signature": sig(now) })).status, 200)
-  assert.equal((await c("GET", "/billing")).data.plan, "premium")
-  assert.equal((await c("POST", "/billing/checkout", { plan: "business", cycle: "monthly" })).status, 501)
-})

@@ -6,7 +6,7 @@ const encode = (bytes) => {
 }
 const decode = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0))
 
-export async function deriveVaultKey(passphrase, salt, iterations = ITERATIONS) {
+async function deriveVaultKey(passphrase, salt, iterations = ITERATIONS) {
   const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase.normalize("NFKC")), "PBKDF2", false, ["deriveKey"])
   return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: decode(salt), iterations }, material, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])
 }

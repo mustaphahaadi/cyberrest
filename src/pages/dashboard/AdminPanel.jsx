@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { Activity, CheckCircle2, Download, Inbox, Lock, Search, Server, Users, XCircle } from "lucide-react"
+import { Activity, CheckCircle2, Download, Lock, Search, Server, Users, XCircle } from "lucide-react"
 import { CopyButton, Empty, ErrorNote, Notice, Select, Stat, ToolHeader, useAction } from "../../components/tool-kit"
 import { Badge } from "../../components/ui/badge"
 import { Button } from "../../components/ui/button"
@@ -15,7 +15,6 @@ const POLICIES = [
   ["require-mfa", "Require two-factor sign-in", "People without it can only open the page that sets it up."],
   ["idle-timeout", "Sign out after 15 minutes of inactivity", "Applies to every session in the workspace."],
   ["key-rotation", "Expire API keys after 90 days", "Older keys stop working until they are replaced."],
-  ["open-signup", "Let anyone sign up", "New accounts start as viewers. When off, only invited people can join."],
   ["ip-allowlist", "Limit admin actions by IP address", "Admin pages work only from the addresses below."],
 ]
 
@@ -55,12 +54,12 @@ function UsersTab({ users, self, act }) {
             {shown.map((u) => (
               <tr key={u.id}>
                 <td className="px-5 py-3.5"><div className="font-medium">{u.name}</div><div className="text-xs text-muted-foreground">{u.email}</div></td>
-                <td className="px-5 py-3.5"><Select aria-label={`Role for ${u.name}`} className="h-8 w-28 text-xs" value={u.role} onChange={(e) => act.run(() => patch(`/admin/users/${u.id}`, { role: e.target.value }))}><option value="admin">Admin</option><option value="analyst">Analyst</option><option value="viewer">Viewer</option></Select></td>
+                <td className="px-5 py-3.5"><Select disabled={u.operator && u.id !== self} aria-label={`Role for ${u.name}`} className="h-8 w-28 text-xs" value={u.role} onChange={(e) => act.run(() => patch(`/admin/users/${u.id}`, { role: e.target.value }))}><option value="admin">Admin</option><option value="analyst">Analyst</option><option value="viewer">Viewer</option></Select></td>
                 <td className="px-5 py-3.5"><Badge variant={u.mfa ? "success" : "warning"} className="gap-1">{u.mfa ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}{u.mfa ? "On" : "Off"}</Badge></td>
                 <td className="px-5 py-3.5"><Badge variant={u.status === "active" ? "success" : "destructive"} className="capitalize">{u.status}</Badge></td>
                 <td className="whitespace-nowrap px-5 py-3.5 text-xs text-muted-foreground">{timeAgo(u.lastSeen)}</td>
                 <td className="px-5 py-3.5">
-                  {u.id !== self && (
+                  {u.id !== self && !u.operator && (
                     <div className="flex gap-2">
                       <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => act.run(() => patch(`/admin/users/${u.id}`, { status: u.status === "active" ? "suspended" : "active" }))}>{u.status === "active" ? "Suspend" : "Restore"}</Button>
                       <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => act.run(async () => setReset({ email: u.email, ...(await post(`/admin/users/${u.id}/reset`)) }))}>Reset password</Button>
@@ -167,30 +166,15 @@ export default function AdminPanel() {
             <Stat label="Active accounts" value={`${active.length}/${data.users.length}`} />
             <Stat label="Admins" value={active.filter((u) => u.role === "admin").length} />
             <Stat label="Without two-factor" value={active.filter((u) => !u.mfa).length} tone={active.some((u) => !u.mfa) ? "text-warning" : "text-success"} />
-            <Stat label="Messages" value={data.inbox.filter((m) => m.kind === "contact").length} />
+            <Stat label="Open invitations" value={data.invites.length} />
           </div>
           <Tabs defaultValue="users">
             <TabsList className="h-auto flex-wrap">
-              {[["users", "People", Users], ["policies", "Policies", Lock], ["audit", "Audit log", Activity], ["inbox", "Messages", Inbox], ["health", "Health", Server]].map(([v, l, Icon]) => <TabsTrigger key={v} value={v} className="gap-1.5"><Icon className="h-3.5 w-3.5" /> {l}</TabsTrigger>)}
+              {[["users", "People", Users], ["policies", "Policies", Lock], ["audit", "Audit log", Activity], ["health", "Health", Server]].map(([v, l, Icon]) => <TabsTrigger key={v} value={v} className="gap-1.5"><Icon className="h-3.5 w-3.5" /> {l}</TabsTrigger>)}
             </TabsList>
             <TabsContent value="users"><UsersTab users={data.users} self={user.id} act={act} /></TabsContent>
             <TabsContent value="policies"><PoliciesTab policies={data.policies} ip={data.ip} act={act} /></TabsContent>
             <TabsContent value="audit"><AuditTab audit={data.audit} intact={data.auditIntact} /></TabsContent>
-            <TabsContent value="inbox">
-              <Card>
-                <CardHeader><CardTitle className="text-lg">Messages</CardTitle><CardDescription>From the public contact form, plus newsletter sign-ups.</CardDescription></CardHeader>
-                {data.inbox.length === 0 ? <Empty>No messages yet.</Empty> : (
-                  <ul className="divide-y divide-border border-t border-border">
-                    {data.inbox.map((m) => (
-                      <li key={m.id} className="space-y-1 px-(--card-pad) py-4">
-                        <div className="flex flex-wrap items-center gap-2 text-sm"><Badge variant="outline">{m.kind === "contact" ? "Message" : "Newsletter"}</Badge><span className="font-medium">{m.name}</span><a className="text-primary underline" href={`mailto:${m.email}`}>{m.email}</a><span className="ml-auto text-xs text-muted-foreground">{formatDateTime(m.ts)}</span></div>
-                        {m.body && <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{m.body}</p>}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Card>
-            </TabsContent>
             <TabsContent value="health"><HealthTab /></TabsContent>
           </Tabs>
         </>

@@ -9,7 +9,7 @@ const SHORTENERS = new Set(["bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", 
 const ABUSED_TLDS = new Set(["zip", "mov", "xyz", "top", "click", "link", "gq", "tk", "ml", "cf", "ga", "work", "rest", "country", "kim", "icu", "cam", "buzz"])
 const TWO_PART = /\.(co|com|org|net|gov|ac|edu)\.[a-z]{2}$/
 
-export const registrableDomain = (host) => host.split(".").slice(TWO_PART.test(host) ? -3 : -2).join(".")
+const registrableDomain = (host) => host.split(".").slice(TWO_PART.test(host) ? -3 : -2).join(".")
 
 function editDistance(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i)

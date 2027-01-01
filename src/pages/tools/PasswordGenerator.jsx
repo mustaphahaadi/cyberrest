@@ -1,5 +1,3 @@
-"use client"
-
 import { useState, useEffect, useCallback } from "react"
 import { RefreshCw, Check, Copy } from "lucide-react"
 import { ToolHeader } from "@/components/tool-kit"

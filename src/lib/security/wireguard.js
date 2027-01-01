@@ -1,7 +1,7 @@
 const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes))
 const fromBase64Url = (text) => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))
 
-export async function generateKeyPair() {
+async function generateKeyPair() {
   let pair
   try {
     pair = await crypto.subtle.generateKey({ name: "X25519" }, true, ["deriveBits"])
@@ -12,7 +12,7 @@ export async function generateKeyPair() {
   return { privateKey: toBase64(fromBase64Url(jwk.d)), publicKey: toBase64(fromBase64Url(jwk.x)) }
 }
 
-export const generatePresharedKey = () => toBase64(crypto.getRandomValues(new Uint8Array(32)))
+const generatePresharedKey = () => toBase64(crypto.getRandomValues(new Uint8Array(32)))
 
 export function validateTunnel({ endpoint, port, subnet, clients, dns }) {
   if (!/^[a-z0-9.-]+$/i.test(endpoint.trim())) return "Enter the server's public hostname or IPv4 address"

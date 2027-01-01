@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Link } from "react-router-dom"
 import { Mail, Trash2, UserPlus } from "lucide-react"
 import { CopyButton, Empty, ErrorNote, Notice, Select, ToolHeader, useAction } from "../../components/tool-kit"
 import { Badge } from "../../components/ui/badge"
@@ -15,7 +16,7 @@ import { formatDate, timeAgo } from "../../lib/format"
 const ROLES = { admin: "Everything, including people and policies", analyst: "All tools, port scans and API keys", viewer: "All tools except port scans and API keys" }
 
 export default function TeamManagement() {
-  const { user, isAdmin } = useAuth()
+  const { user, isAdmin, limits } = useAuth()
   const { data, error, reload } = useApi(isAdmin ? "/admin/overview" : null)
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState({ email: "", role: "analyst" })
@@ -35,6 +36,9 @@ export default function TeamManagement() {
     <div className="space-y-6">
       <ToolHeader title="Team" action={<Button className="gap-2 rounded-full px-5" onClick={() => { setInvited(null); setOpen(true) }}><UserPlus className="h-4 w-4" /> Invite</Button>}>Invite people and remove access. Change roles in the admin console.</ToolHeader>
       <ErrorNote>{error || act.error}</ErrorNote>
+      {data && limits && limits.members !== null && (
+        <p className="text-sm text-muted-foreground">{data.users.length + data.invites.length} of {limits.members} places used, counting open invitations. <Link to="/dashboard/subscription" className="text-primary underline">See plans</Link></p>
+      )}
       <Tabs defaultValue="members">
         <TabsList className="w-fit"><TabsTrigger value="members">Members ({data?.users.length ?? 0})</TabsTrigger><TabsTrigger value="invites">Invitations ({data?.invites.length ?? 0})</TabsTrigger></TabsList>
         <TabsContent value="members">
@@ -50,7 +54,7 @@ export default function TeamManagement() {
                       <td className="px-5 py-3.5"><Badge variant={m.status === "active" ? "success" : "destructive"} className="capitalize">{m.status}</Badge></td>
                       <td className="whitespace-nowrap px-5 py-3.5 text-xs text-muted-foreground">{formatDate(m.created)}</td>
                       <td className="whitespace-nowrap px-5 py-3.5 text-xs text-muted-foreground">{timeAgo(m.lastSeen)}</td>
-                      <td className="px-5 py-3.5 text-right">{m.id !== user.id && <Button variant="ghost" size="icon" aria-label={`Remove ${m.name}`} onClick={() => window.confirm(`Remove ${m.name}? This deletes their account and everything they saved.`) && act.run(() => del(`/admin/users/${m.id}`))}><Trash2 className="h-4 w-4 text-destructive" /></Button>}</td>
+                      <td className="px-5 py-3.5 text-right">{m.id !== user.id && !m.operator && <Button variant="ghost" size="icon" aria-label={`Remove ${m.name}`} onClick={() => window.confirm(`Remove ${m.name}? This deletes their account and everything they saved.`) && act.run(() => del(`/admin/users/${m.id}`))}><Trash2 className="h-4 w-4 text-destructive" /></Button>}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -1,9 +1,8 @@
-"use client"
-
 import { LogoMark } from "./Logo"
 import { useMemo, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 import {
+  Building2,
   ShieldCheck,
   Settings,
   User,
@@ -44,6 +43,7 @@ const OVERVIEW_ITEMS = [
 
 const ADMIN_ITEMS = [
   { name: "Admin Console", path: "/dashboard/admin", icon: ShieldCheck, adminOnly: true },
+  { name: "Customers", path: "/dashboard/platform", icon: Building2, operatorOnly: true },
   { name: "Team", path: "/dashboard/team", icon: Users },
   { name: "Usage", path: "/dashboard/usage", icon: Activity },
   { name: "Billing & Plans", path: "/dashboard/subscription", icon: CreditCard },
@@ -53,7 +53,7 @@ const ADMIN_ITEMS = [
 
 function MainSidebar() {
   const location = useLocation()
-  const { user, plan, isAdmin, logout } = useAuth()
+  const { user, plan, workspace, isAdmin, logout } = useAuth()
   const { isMobile, setOpenMobile } = useSidebar()
   const [query, setQuery] = useState("")
   const [toolsExpanded, setToolsExpanded] = useState(true)
@@ -108,7 +108,7 @@ function MainSidebar() {
               CyberRest
             </div>
             <div className="text-[11px] text-muted-foreground leading-tight truncate">
-              Security Command
+              {workspace?.name || "Security Command"}
             </div>
           </div>
         </Link>
@@ -158,7 +158,7 @@ function MainSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-0.5">
-              {ADMIN_ITEMS.filter((item) => isAdmin || !item.adminOnly).map((item) => (
+              {ADMIN_ITEMS.filter((item) => (isAdmin || !item.adminOnly) && (user?.operator || !item.operatorOnly)).map((item) => (
                 <SidebarMenuItem key={item.path}>
                   <SidebarMenuButton asChild isActive={isActive(item.path)}>
                     <Link to={item.path} onClick={closeMobile} className={activeNavClass(item.path)}>

@@ -1,88 +1,29 @@
-import Navbar from "../components/Navbar"
-import Footer from "../components/Footer"
-import React from 'react';
-import { Container } from '@/components/ui/container';
+import LegalPage from "../components/LegalPage"
+
+const SECTIONS = [
+  ["What we store", [
+    "Account details: name, email, and company and phone if you add them. Passwords are stored only as a one-way hash.",
+    "Sign-in records: IP address, browser and time, so you can see your devices and we can spot misuse.",
+    "Activity: which tool you ran, when, and a short result summary.",
+    "What you save: settings, tickets, and course and audit progress. Secure Notes and the Two-Factor Manager reach us already encrypted, and we cannot read them.",
+    "An audit log of sign-ins and admin actions in each workspace.",
+    "Messages you send through the contact form, and newsletter sign-ups.",
+  ]],
+  ["What stays on your device", "Encryption, password checks and generation, file scanning and hashing, phishing checks and VPN keys run in your browser. Passwords, files and messages you check there are not sent to us."],
+  ["Who else receives data", "We do not sell your data and there are no advertising or tracking scripts. These services receive only what they need:", [
+    "Stripe handles payments. We never see your card number. Stripe receives your email address.",
+    "Resend delivers our email, when email is turned on.",
+    "Have I Been Pwned receives the first 5 characters of a password's hash, and an email address only when you look one up.",
+    "OSV.dev receives package names and versions, and Cloudflare DNS receives domain names, when you run those checks.",
+    "Slack, Discord or your own address receive alerts if a workspace admin connects them.",
+  ]],
+  ["Who in your workspace can see what", "Workspace admins see members' names, email addresses, activity and tickets, and the audit log. They cannot open your encrypted vaults. Other customers cannot see your workspace. The people who run CyberRest can see workspace names, plans, contact addresses and requests sent to support."],
+  ["Cookies", "We use one cookie, which keeps you signed in. Your browser also remembers your light or dark theme. Neither is used for tracking."],
+  ["How long we keep it", "We keep your data while your account exists. When you delete it, the data is removed at once from the live system. Backups expire on a schedule, normally after 14 days. Your workspace's audit log keeps the record of your actions until the workspace itself is deleted."],
+  ["Your choices", "In Settings, under Your data, you can download what we hold about you or delete your account. You can correct your details under Account. Depending on where you live, you may also have the right to object to or limit how we use your data, and to complain to your data protection authority."],
+  ["Security", "Connections are encrypted, two-factor sign-in is available to everyone, and two-factor secrets are encrypted in our database. No system is perfectly secure. If a breach affects you, we will tell you as the law requires."],
+]
 
 export default function PrivacyPolicyPage() {
-  return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <main>
-      <Container className="py-16">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-4xl font-bold mb-8">Privacy Policy</h1>
-          <p className="text-muted-foreground mb-8">Last updated: {new Date().toLocaleDateString()}</p>
-
-          <section className="mb-12">
-            <h2 className="text-2xl font-semibold mb-4">1. Introduction</h2>
-            <p className="text-muted-foreground mb-4">
-              At CyberRest, we take your privacy seriously. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our services.
-            </p>
-          </section>
-
-          <section className="mb-12">
-            <h2 className="text-2xl font-semibold mb-4">2. Information We Collect</h2>
-            <div className="space-y-4">
-              <h3 className="text-xl font-medium">2.1 Personal Information</h3>
-              <ul className="list-disc pl-6 text-muted-foreground">
-                <li>Name and contact information</li>
-                <li>Company details</li>
-                <li>Account credentials</li>
-                <li>Payment information</li>
-              </ul>
-
-              <h3 className="text-xl font-medium">2.2 Usage Information</h3>
-              <ul className="list-disc pl-6 text-muted-foreground">
-                <li>Log data and device information</li>
-                <li>Usage patterns and preferences</li>
-                <li>Security-related data</li>
-              </ul>
-            </div>
-          </section>
-
-          <section className="mb-12">
-            <h2 className="text-2xl font-semibold mb-4">3. How We Use Your Information</h2>
-            <ul className="list-disc pl-6 text-muted-foreground">
-              <li>To provide and maintain our services</li>
-              <li>To improve and personalize your experience</li>
-              <li>To communicate with you about our services</li>
-              <li>To ensure security and prevent fraud</li>
-              <li>To comply with legal obligations</li>
-            </ul>
-          </section>
-
-          <section className="mb-12">
-            <h2 className="text-2xl font-semibold mb-4">4. Data Security</h2>
-            <p className="text-muted-foreground mb-4">
-              We implement appropriate technical and organizational measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction.
-            </p>
-          </section>
-
-          <section className="mb-12">
-            <h2 className="text-2xl font-semibold mb-4">5. Your Rights</h2>
-            <ul className="list-disc pl-6 text-muted-foreground">
-              <li>Access your personal information</li>
-              <li>Correct inaccurate data</li>
-              <li>Request deletion of your data</li>
-              <li>Object to data processing</li>
-              <li>Data portability</li>
-            </ul>
-          </section>
-
-          <section className="mb-12">
-            <h2 className="text-2xl font-semibold mb-4">6. Contact Us</h2>
-            <p className="text-muted-foreground">
-              If you have any questions about this Privacy Policy, please contact us at:
-            </p>
-            <div className="mt-4 p-4 bg-primary/5 rounded-lg">
-              <p>Email: privacy@cyberrest.com</p>
-              <p>Address: 123 Security Street, Cyber City, 12345</p>
-            </div>
-          </section>
-        </div>
-      </Container>
-      </main>
-      <Footer />
-    </div>
-  );
-} 
+  return <LegalPage title="Privacy Policy" updated="1 January 2027" intro="This explains what CyberRest stores, why, and what you can do about it." sections={SECTIONS} />
+}
